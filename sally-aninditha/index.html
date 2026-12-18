@@ -214,10 +214,12 @@ const PAL=[['#7a1d1d','#2a0b0b'],['#2e3f5c','#0e1624'],['#5f8f86','#1f3a35'],['#
 const slug=t=>t.toLowerCase().replace(/&/g,'and').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 const F=[];
 C.forEach(c=>{const t=c[1].replace(/, Season \d+$/,'');const f=F.find(x=>x.id===c[4]);if(f){if(!f.roles.includes(c[3]))f.roles.push(c[3]);return}F.push({t,y:c[0],type:c[2],roles:[c[3]],id:c[4]})});
+const HAS=['algojo','ratu-ratu-queens-the-series','gjls-ibuku-ibu-ibu','the-shadow-strays','home-sweet-loan','open-bo','tira','pretty-little-liars','ben-and-jody','nanti-kita-cerita-tentang-hari-ini','6-9-detik','lima','labuan-hati','filosofi-kopi-2-ben-and-jody','jingga'];
+const FP=F.filter(f=>HAS.includes(slug(f.t)));
 const rail=document.getElementById('rail');
-rail.innerHTML=F.map((f,i)=>{const p=PAL[i%PAL.length];return `<a class="card" href="${I(f.id)}" target="_blank" rel="noopener">
+rail.innerHTML=FP.map((f,i)=>{const p=PAL[i%PAL.length];return `<a class="card" href="${I(f.id)}" target="_blank" rel="noopener">
   <div class="poster" style="background:linear-gradient(160deg,${p[0]},${p[1]})">
-   <img class="pimg" src="posters/${slug(f.t)}.jpg" alt="${esc(f.t)} poster" loading="lazy" onerror="this.remove()">
+   <img class="pimg" src="posters/${slug(f.t)}.jpg" alt="${esc(f.t)} poster" loading="lazy">
    <small>${esc(f.type)}</small><div><div class="yr">${esc(f.y.slice(0,4))}</div><h3>${esc(f.t)}</h3></div></div>
   <p><b>${esc(f.roles.join(' · '))}</b> · ${esc(f.y)} · IMDb ↗</p></a>`}).join('');
 const step=d=>{const c=rail.querySelector('.card');rail.scrollBy({left:d*(c?c.offsetWidth+20:280),behavior:'smooth'})};
