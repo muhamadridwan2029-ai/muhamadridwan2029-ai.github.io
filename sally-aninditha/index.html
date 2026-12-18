@@ -36,7 +36,7 @@ nav .wrap{display:flex;align-items:center;gap:24px;height:64px}
 </style>
 <nav><div class="wrap">
   <a class="mark" href="#top">Sally Aninditha</a>
-  <div class="links"><a href="#overview">Overview</a><a href="#featured">Featured</a><a href="#credits">Credits</a><a href="#contact">Contact</a></div>
+  <div class="links"><a href="#overview">Overview</a><a href="#featured">Filmography</a><a href="#credits">Credits</a><a href="#contact">Contact</a></div>
   <a class="imdb" href="https://www.imdb.com/name/nm10929177/" target="_blank" rel="noopener">IMDb</a>
 </div></nav>
 
@@ -54,7 +54,7 @@ nav .wrap{display:flex;align-items:center;gap:24px;height:64px}
 @media(max-width:760px){.hero{min-height:0}.hero img{width:100%;height:118vw;object-position:68% 30%;-webkit-mask-image:none;mask-image:none}.hero::after{background:linear-gradient(0deg,var(--deep) calc(100% - 118vw),rgba(8,23,25,0) calc(100% - 70vw))}.hero .wrap{padding-block:96vw 40px}.meta li+li::before{display:none}}
 </style>
 <header class="hero" id="top">
-  <img id="heroimg" src="hero.jpg" alt="Portrait of Sally Aninditha in warm evening light">
+  <img src="hero.jpg" alt="Portrait of Sally Aninditha in warm evening light">
   <div class="wrap">
     <p class="kick">Indonesian film &amp; series · since 2005</p>
     <h1>Sally Aninditha</h1>
@@ -117,18 +117,19 @@ dt{color:var(--mute);font-size:15px}dd{margin:0;font-weight:500}
 .arrows button:hover{background:var(--ink);color:var(--deep)}
 .rail{display:flex;gap:20px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:12px;scrollbar-width:thin}
 .card{flex:0 0 clamp(220px,24vw,280px);scroll-snap-align:start;text-decoration:none}
-.poster{aspect-ratio:2/3;border-radius:8px;padding:20px;display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden;transition:transform .25s}
+.poster{aspect-ratio:2/3;border-radius:8px;padding:20px;color:#f3ece2;display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden;transition:transform .25s}
 .card:hover .poster{transform:translateY(-6px)}
 .poster::before{content:"";position:absolute;inset:auto -30% -20% -30%;height:70%;background:radial-gradient(closest-side,rgba(255,255,255,.22),transparent);pointer-events:none}
+.pimg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:2}
 .poster small{font-size:13px;font-weight:600;opacity:.85}
 .poster h3{font-size:clamp(28px,3vw,34px);position:relative}
 .poster .yr{font-family:"DM Serif Display",serif;font-size:56px;line-height:.9;opacity:.35}
 .card p{margin:14px 0 0;font-size:15px;color:var(--mute)}.card p b{color:var(--ink);font-weight:600}
 </style>
 <section class="ft" id="featured"><div class="wrap">
-  <div class="fthead"><h2>Featured work</h2>
+  <div class="fthead"><h2>Filmography</h2>
     <div class="arrows"><button id="prev" aria-label="Previous">←</button><button id="next" aria-label="Next">→</button></div></div>
-  <div class="rail" id="rail" tabindex="0" aria-label="Featured films and series"></div>
+  <div class="rail" id="rail" tabindex="0" aria-label="Films and series"></div>
 </div></section>
 
 <style>
@@ -209,19 +210,16 @@ const C=[
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 document.getElementById('nCredits').textContent=C.length;
 
-const F=[
- ['The Shadow Strays','2024','Production Coordinator','Feature','tt28349451','#7a1d1d','#2a0b0b'],
- ['Home Sweet Loan','2024','Production Coordinator','Feature','tt33183823','#e2a45a','#7b4a1c'],
- ['Algojo','2026','Production Coordinator','Series','tt39122494','#2e3f5c','#0e1624'],
- ['Pretty Little Liars','2022','Production Coordinator','Viu Original Series','tt10896728','#c9567a','#4a1630'],
- ['Nanti Kita Cerita Tentang Hari Ini','2020','Production Coordinator','Feature','tt10773114','#5f8f86','#1f3a35'],
- ['GJLS: Ibuku Ibu-Ibu','2025','Line Producer','Feature','tt36926222','#f0c94a','#8a5a12'],
- ['Tira','2023–24','Production Coordinator','Series','tt22458716','#4b5a8a','#151a33']];
+const PAL=[['#7a1d1d','#2a0b0b'],['#2e3f5c','#0e1624'],['#5f8f86','#1f3a35'],['#c9567a','#4a1630'],['#4b5a8a','#151a33'],['#8a5a35','#2e1c10'],['#3e6b4f','#132419'],['#6b4f8a','#1f1530']];
+const slug=t=>t.toLowerCase().replace(/&/g,'and').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+const F=[];
+C.forEach(c=>{const t=c[1].replace(/, Season \d+$/,'');const f=F.find(x=>x.id===c[4]);if(f){if(!f.roles.includes(c[3]))f.roles.push(c[3]);return}F.push({t,y:c[0],type:c[2],roles:[c[3]],id:c[4]})});
 const rail=document.getElementById('rail');
-rail.innerHTML=F.map(f=>`<a class="card" href="${I(f[4])}" target="_blank" rel="noopener">
-  <div class="poster" style="background:linear-gradient(160deg,${f[5]},${f[6]});color:${f[5]==='#f0c94a'||f[5]==='#e2a45a'?'#1b0e0b':'#f3ece2'}">
-   <small>${esc(f[3])}</small><div><div class="yr">${esc(f[1].slice(0,4))}</div><h3>${esc(f[0])}</h3></div></div>
-  <p><b>${esc(f[2])}</b> · ${esc(f[1])} · IMDb ↗</p></a>`).join('');
+rail.innerHTML=F.map((f,i)=>{const p=PAL[i%PAL.length];return `<a class="card" href="${I(f.id)}" target="_blank" rel="noopener">
+  <div class="poster" style="background:linear-gradient(160deg,${p[0]},${p[1]})">
+   <img class="pimg" src="posters/${slug(f.t)}.jpg" alt="${esc(f.t)} poster" loading="lazy" onerror="this.remove()">
+   <small>${esc(f.type)}</small><div><div class="yr">${esc(f.y.slice(0,4))}</div><h3>${esc(f.t)}</h3></div></div>
+  <p><b>${esc(f.roles.join(' · '))}</b> · ${esc(f.y)} · IMDb ↗</p></a>`}).join('');
 const step=d=>{const c=rail.querySelector('.card');rail.scrollBy({left:d*(c?c.offsetWidth+20:280),behavior:'smooth'})};
 document.getElementById('prev').addEventListener('click',()=>step(-1));
 document.getElementById('next').addEventListener('click',()=>step(1));
@@ -240,6 +238,5 @@ draw();
 addEventListener('claude:export',e=>e.detail.setRows('#list',C.map(c=>({Year:c[0],Title:c[1],Type:c[2],Role:c[3],IMDb:I(c[4])}))));
 }
 </script>
-
 </body>
 </html>
