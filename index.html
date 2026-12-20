@@ -16,41 +16,146 @@ a{color:#E0B04A}a:hover{opacity:0.85}
 .wrap{max-width:1200px;margin:0 auto;padding:0 40px;box-sizing:border-box}
 @media (max-width:640px){.wrap{padding:0 20px}}
 </style>
-<style>html{scroll-behavior:smooth}</style>
+<style>html{scroll-behavior:smooth;scroll-padding-top:110px}</style>
+<style>
+body{background:#07080b}
+.lg-bg{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none}
+.lg-mosaic{position:absolute;inset:-60px;display:grid;grid-template-columns:repeat(8,1fr);gap:6px;filter:blur(var(--blur,1px));transform:scale(1.04);transition:filter .25s linear}
+.lg-mosaic img{width:100%;aspect-ratio:2/3;object-fit:cover;display:block}
+.lg-shade{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 35%,rgba(7,8,11,.35),rgba(7,8,11,.9) 75%),rgba(7,8,11,var(--shade,.45));transition:background .25s linear}
+body>div{position:relative;z-index:1}
+.lg-head{position:fixed;top:0;left:0;right:0;z-index:20;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;row-gap:14px;padding:22px 40px 16px;transition:background .3s,padding .3s}
+.lg-head.solid{background:#1c2b45;padding-top:12px;padding-bottom:10px;box-shadow:0 6px 24px rgba(0,0,0,.35)}
+.lg-logo{grid-column:2;font-weight:800;font-size:clamp(24px,3vw,38px);letter-spacing:.06em;color:#fff;text-decoration:none;line-height:1}
+.lg-logo span{color:#E0B04A}
+.lg-actions{grid-column:3;justify-self:end;display:flex;gap:10px;align-items:center}
+.lg-menu{grid-column:1;justify-self:start}
+.lg-nav{grid-column:1/4;display:flex;justify-content:center;flex-wrap:wrap;gap:6px 30px;font-size:14px;font-weight:500}
+.lg-nav a,.lg-nav a:visited{color:#fff;text-decoration:none}
+.lg-nav a:hover{color:#E0B04A;opacity:1}
+.lg-circle{width:40px;height:40px;border-radius:50%;border:1.5px solid rgba(255,255,255,.75);display:inline-flex;align-items:center;justify-content:center;color:#fff;background:rgba(0,0,0,.15);cursor:pointer;padding:0;text-decoration:none;flex:0 0 auto}
+.lg-circle:hover{background:rgba(255,255,255,.12);opacity:1}
+.lg-pill{display:inline-flex;align-items:center;min-height:34px;padding:0 18px;border:1.5px solid rgba(255,255,255,.8);border-radius:999px;color:#fff;font-size:13px;font-weight:600;text-decoration:none;background:rgba(0,0,0,.15)}
+.lg-pill:hover{background:#fff;color:#0b0b0d;opacity:1}
+.lg-overlay{position:fixed;inset:0;z-index:30;background:rgba(18,28,46,.97);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px}
+.lg-overlay[hidden]{display:none}
+.lg-overlay a{color:#fff;text-decoration:none;font-size:clamp(24px,4vw,40px);font-weight:800;text-transform:uppercase}
+.lg-overlay a:hover{color:#E0B04A;opacity:1}
+.lg-close{position:absolute;top:24px;left:40px;font-size:26px}
+.lg-dots{position:fixed;right:22px;top:50%;transform:translateY(-50%);z-index:15;display:flex;flex-direction:column;gap:12px}
+.lg-dots a{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.45);display:block}
+.lg-dots a.on{background:#fff;box-shadow:0 0 0 4px rgba(255,255,255,.18)}
+.lg-hero{position:relative;min-height:100vh;min-height:100svh;box-sizing:border-box;padding:150px 64px 130px;display:grid;grid-template-columns:minmax(0,1.2fr) auto minmax(0,1fr);align-items:center;gap:32px}
+.lg-hero-main{display:flex;flex-direction:column;gap:16px;max-width:560px}
+.lg-kicker{font-size:13px;font-weight:700;letter-spacing:.28em;text-transform:uppercase;color:#E0B04A}
+.lg-hero h1{margin:0;font-weight:900;font-size:clamp(44px,6.4vw,92px);line-height:.95;text-transform:uppercase;letter-spacing:-.01em;text-shadow:0 4px 30px rgba(0,0,0,.5)}
+.lg-hero-main p{margin:0;font-size:clamp(16px,1.5vw,19px);color:#ECE8E1;max-width:500px}
+.lg-pills{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px}
+.lg-play{display:flex;flex-direction:column;align-items:center;gap:12px;color:#fff;text-decoration:none;font-weight:700;font-size:14px}
+.lg-play-ring{width:84px;height:84px;border-radius:50%;border:2px solid rgba(255,255,255,.85);display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.2);transition:transform .2s,background .2s}
+.lg-play:hover{opacity:1}.lg-play:hover .lg-play-ring{transform:scale(1.07);background:rgba(255,255,255,.14)}
+.lg-card{justify-self:end;margin:0;width:min(270px,100%);box-shadow:0 24px 60px rgba(0,0,0,.65);border:3px solid rgba(255,255,255,.08)}
+.lg-card img{width:100%;aspect-ratio:432/535;object-fit:cover;display:block}
+.lg-hero-foot{position:absolute;left:64px;right:64px;bottom:34px;display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap}
+.lg-updates,.lg-follow{display:flex;flex-direction:column;gap:10px;font-size:13px;font-weight:600}
+.lg-follow{align-items:flex-end}
+.lg-follow div{display:flex;gap:10px}
+.lg-field{display:inline-flex;align-items:center;gap:14px;min-height:40px;padding:0 6px 0 18px;border-radius:999px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.35);color:#fff;text-decoration:none;font-size:13px;font-weight:500}
+.lg-field i{width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,.85);color:#0b0b0d;display:inline-flex;align-items:center;justify-content:center}
+.lg-scroll{position:absolute;left:50%;bottom:28px;transform:translateX(-50%);width:34px;height:34px}
+.lg-sec{background:transparent !important;position:relative;z-index:1}
+.lg-hero,.lg-foot{z-index:1}.lg-foot{position:relative}
+.lg-title{display:flex;align-items:center;gap:22px}
+.lg-title h2{margin:0;font-weight:500;font-size:clamp(18px,1.6vw,22px);text-transform:none;letter-spacing:0;line-height:1.2;white-space:nowrap}
+.lg-line{flex:1;height:1px;background:rgba(255,255,255,.55);position:relative}
+.lg-line:before{content:"";position:absolute;left:0;top:-1px;width:60px;height:3px;background:#fff}
+.lg-arrows{display:flex;gap:14px}
+.lg-arrow{background:none;border:0;color:#fff;font-size:26px;cursor:pointer;padding:0 4px;line-height:1;opacity:.85}
+.lg-arrow:hover{opacity:1;color:#E0B04A}
+.lg-sub{margin:-26px 0 0;font-size:14px;color:#B9B3AA}
+.lg-slider{display:grid;grid-auto-flow:column;grid-auto-columns:clamp(170px,18vw,230px);gap:26px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;padding-bottom:14px;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.35) transparent}
+.lg-slider>a{scroll-snap-align:start;transition:transform .25s}
+.lg-slider>a:hover{transform:translateY(-6px);opacity:1}
+#about .wrap>*:first-child img,#onset .wrap{}
+.lg-contact{border-top:1px solid rgba(255,255,255,.08)}
+.lg-foot{background:#1c2b45;padding:56px 40px 40px;display:flex;flex-direction:column;align-items:center;gap:28px;text-align:center}
+.lg-foot .lg-logo{font-size:28px}
+.lg-foot-cols{display:flex;gap:70px;flex-wrap:wrap;justify-content:center}
+.lg-foot-cols div{display:flex;flex-direction:column;gap:8px;text-align:left}
+.lg-foot-cols a,.lg-foot-cols a:visited{color:#fff;text-decoration:none;font-size:14px}
+.lg-foot p{margin:0;font-size:13px;color:#C9D1DE}
+@media (max-width:980px){
+.lg-hero{grid-template-columns:1fr;padding:150px 24px 170px;gap:28px;justify-items:start}
+.lg-card{justify-self:start;width:200px;grid-row:1}
+.lg-play{flex-direction:row}.lg-play-ring{width:56px;height:56px}
+.lg-hero-foot{left:24px;right:24px}
+.lg-dots{display:none}
+}
+@media (max-width:640px){
+.lg-head{padding:14px 16px 10px}
+.lg-nav{display:none}
+.lg-hide-s,.lg-actions{display:none}
+.lg-logo{font-size:22px}
+.lg-hero{padding:110px 20px 40px}
+.lg-hero-foot{position:static;grid-column:1;flex-direction:column;align-items:flex-start;gap:22px;margin-top:8px}
+.lg-scroll{display:none}
+.lg-field{font-size:12px}
+.lg-follow{align-items:flex-start}
+.lg-foot-cols{gap:36px}
+}
+@media (prefers-reduced-motion:reduce){.lg-mosaic,.lg-shade{transition:none}html{scroll-behavior:auto}}
+</style>
 </head>
 <body>
-<div style="background: #0B0B0D; color: #F4F1EC; font-family: 'Montserrat', 'Helvetica Neue', Arial, sans-serif; font-size: 17px; line-height: 1.6">
+<div style="color: #F4F1EC; font-family: 'Montserrat', 'Helvetica Neue', Arial, sans-serif; font-size: 17px; line-height: 1.6">
 
-<section id="top" style="position: relative; overflow: hidden; min-height: 780px; display: flex; flex-direction: column">
-<div aria-hidden="true" style="position: absolute; inset: -40px; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; opacity: 0.45; filter: blur(2px)"><img src="img/b14c3deaed.jpg" alt="" aria-hidden="true" style="width: 100%; aspect-ratio: 2 / 3; object-fit: cover; display: block"><img src="img/4efa304461.jpg" alt="" aria-hidden="true" style="width: 100%; aspect-ratio: 2 / 3; object-fit: cover; display: block"><img src="img/8fc9308381.jpg" alt="" aria-hidden="true" style="width: 100%; aspect-ratio: 2 / 3; object-fit: cover; display: block"><img src="img/12f1ae292b.jpg" alt="" aria-hidden="true" style="width: 100%; aspect-ratio: 2 / 3; object-fit: cover; display: block"><img src="img/e287fe2071.jpg" alt="" aria-hidden="true" style="width: 100%; aspect-ratio: 2 / 3; object-fit: cover; display: block"><img src="img/5f2c1f0836.jpg" alt="" aria-hidden="true" style="width: 100%; aspect-ratio: 2 / 3; object-fit: cover; display: block"><img src="img/46b2e666c1.jpg" alt="" aria-hidden="true" style="width: 100%; aspect-ratio: 2 / 3; object-fit: cover; display: block"><img src="img/94701dcfb8.jpg" alt="" aria-hidden="true" style="width: 100%; aspect-ratio: 2 / 3; object-fit: cover; display: block"><img src="img/9e77c820e8.jpg" alt="" aria-hidden="true" style="width: 100%; aspect-ratio: 2 / 3; object-fit: cover; display: block"><img src="img/675e332e01.jpg" alt="" aria-hidden="true" style="width: 100%; aspect-ratio: 2 / 3; object-fit: cover; display: block"><img src="img/d06f3e59a0.jpg" alt="" aria-hidden="true" style="width: 100%; aspect-ratio: 2 / 3; object-fit: cover; display: block"><img src="img/7183f99285.jpg" alt="" aria-hidden="true" style="width: 100%; aspect-ratio: 2 / 3; object-fit: cover; display: block"><img src="img/21916cdb51.jpg" alt="" aria-hidden="true" style="width: 100%; aspect-ratio: 2 / 3; object-fit: cover; display: block"><img src="img/8635080539.jpg" alt="" aria-hidden="true" style="width: 100%; aspect-ratio: 2 / 3; object-fit: cover; display: block"><img src="img/bdecaa05cd.jpg" alt="" aria-hidden="true" style="width: 100%; aspect-ratio: 2 / 3; object-fit: cover; display: block"><img src="img/37125f7639.jpg" alt="" aria-hidden="true" style="width: 100%; aspect-ratio: 2 / 3; object-fit: cover; display: block"><img src="img/cc1c1bb46b.jpg" alt="" aria-hidden="true" style="width: 100%; aspect-ratio: 2 / 3; object-fit: cover; display: block"><img src="img/fb40eac1f9.jpg" alt="" aria-hidden="true" style="width: 100%; aspect-ratio: 2 / 3; object-fit: cover; display: block"></div>
-<div aria-hidden="true" style="position: absolute; inset: 0; background: rgba(8,8,10,0.72)"></div>
-<header class="wrap" style="position: relative; width: 100%; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px; padding-top: 28px; padding-bottom: 28px">
-<a href="#top" style="font-weight: 900; font-size: 20px; letter-spacing: 0.14em; color: #F4F1EC; text-decoration: none">RIDWAN<span style="color: #E0B04A">.</span>DIT</a>
-<nav style="display: flex; flex-wrap: wrap; gap: 26px; font-size: 14px; font-weight: 500">
-<a href="#about" style="color: #F4F1EC; text-decoration: none">About</a>
-<a href="#work" style="color: #F4F1EC; text-decoration: none">Work</a>
-<a href="#filmography" style="color: #F4F1EC; text-decoration: none">Filmography</a>
-<a href="#contact" style="color: #F4F1EC; text-decoration: none">Contact</a>
+<div class="lg-bg" aria-hidden="true"><div class="lg-mosaic"><img src="img/b14c3deaed.jpg" alt=""><img src="img/4efa304461.jpg" alt=""><img src="img/8fc9308381.jpg" alt=""><img src="img/12f1ae292b.jpg" alt=""><img src="img/e287fe2071.jpg" alt=""><img src="img/5f2c1f0836.jpg" alt=""><img src="img/46b2e666c1.jpg" alt=""><img src="img/94701dcfb8.jpg" alt=""><img src="img/9e77c820e8.jpg" alt=""><img src="img/675e332e01.jpg" alt=""><img src="img/d06f3e59a0.jpg" alt=""><img src="img/7183f99285.jpg" alt=""><img src="img/21916cdb51.jpg" alt=""><img src="img/8635080539.jpg" alt=""><img src="img/bdecaa05cd.jpg" alt=""><img src="img/37125f7639.jpg" alt=""><img src="img/cc1c1bb46b.jpg" alt=""><img src="img/fb40eac1f9.jpg" alt=""><img src="img/b14c3deaed.jpg" alt=""><img src="img/4efa304461.jpg" alt=""><img src="img/8fc9308381.jpg" alt=""><img src="img/12f1ae292b.jpg" alt=""><img src="img/e287fe2071.jpg" alt=""><img src="img/5f2c1f0836.jpg" alt=""></div><div class="lg-shade"></div></div>
+
+<header class="lg-head" id="lgHead">
+<button class="lg-circle lg-menu" type="button" aria-label="Open menu" aria-expanded="false" id="lgMenuBtn"><svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M8 5v14M12 5v14M16 5v14"/></svg></button>
+<a href="#top" class="lg-logo">RIDWAN<span>.</span>DIT</a>
+<div class="lg-actions">
+<a class="lg-circle" href="https://www.imdb.com/name/nm16166576/" target="_blank" rel="noopener" aria-label="IMDb profile"><svg viewBox="0 0 48 24" width="26" height="13" aria-hidden="true"><rect width="48" height="24" rx="4" fill="#F5C518"/><text x="24" y="17" text-anchor="middle" font-family="Arial Black,Arial" font-weight="900" font-size="13" fill="#000">IMDb</text></svg></a>
+<a class="lg-circle" href="mailto:muhamadridwan2029@gmail.com" aria-label="Email"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 6.5 8.5 6.5 8.5-6.5"/></svg></a>
+<a class="lg-pill lg-hide-s" href="#work">Work</a>
+<a class="lg-pill lg-hide-s" href="#contact">Hire me</a>
+</div>
+<nav class="lg-nav" aria-label="Sections">
+<a href="#top">Home</a><a href="#about">About</a><a href="#work">The work</a><a href="#onset">On set</a><a href="#filmography">Filmography</a><a href="#contact">Contact</a>
 </nav>
 </header>
-<div class="wrap" style="position: relative; width: 100%; flex: 1; display: flex; flex-wrap: wrap; align-items: center; gap: 48px; padding-top: 40px; padding-bottom: 80px">
-<div style="flex: 999 1 520px; min-width: 0; display: flex; flex-direction: column; gap: 22px">
-<h1 style="margin: 0; font-weight: 900; font-size: clamp(52px, 8vw, 104px); line-height: 0.92; text-transform: uppercase; letter-spacing: -0.01em">Muhamad<br>Ridwan</h1>
-<p style="margin: 0; font-size: 22px; font-weight: 500; max-width: 560px">Digital Imaging Technician for feature films, series and commercials. Based in Indonesia.</p>
-<div style="display: flex; flex-wrap: wrap; gap: 12px">
-<a href="mailto:muhamadridwan2029@gmail.com" style="display: inline-flex; align-items: center; min-height: 44px; padding: 0 22px; border: 1.5px solid #F4F1EC; border-radius: 999px; font-size: 15px; font-weight: 600; text-decoration: none; background: #F4F1EC; color: #0B0B0D">Email me</a>
-<a href="https://www.imdb.com/name/nm16166576/" style="display: inline-flex; align-items: center; min-height: 44px; padding: 0 22px; border: 1.5px solid #F4F1EC; border-radius: 999px; font-size: 15px; font-weight: 600; text-decoration: none; color: #F4F1EC">IMDb profile</a>
-<a href="#filmography" style="display: inline-flex; align-items: center; min-height: 44px; padding: 0 22px; border: 1.5px solid #F4F1EC; border-radius: 999px; font-size: 15px; font-weight: 600; text-decoration: none; color: #F4F1EC">Filmography</a>
+<div class="lg-overlay" id="lgOverlay" hidden>
+<button class="lg-circle lg-close" type="button" aria-label="Close menu" id="lgClose">&times;</button>
+<a href="#top">Home</a><a href="#about">About</a><a href="#work">The work</a><a href="#onset">On set</a><a href="#filmography">Filmography</a><a href="#contact">Contact</a>
+<a href="https://www.imdb.com/name/nm16166576/" target="_blank" rel="noopener">IMDb</a>
+</div>
+
+<nav class="lg-dots" aria-label="Page sections">
+<a href="#top" title="Home"></a><a href="#about" title="About"></a><a href="#work" title="The work"></a><a href="#onset" title="On set"></a><a href="#filmography" title="Filmography"></a><a href="#contact" title="Contact"></a>
+</nav>
+
+<section id="top" class="lg-hero">
+<div class="lg-hero-main">
+<span class="lg-kicker">Digital Imaging Technician</span>
+<h1>Muhamad Ridwan</h1>
+<p>DIT and DIT supervisor for feature films, series and commercials. Netflix, HBO Asia and Prime Video titles. Based in Indonesia.</p>
+<div class="lg-pills">
+<a class="lg-pill" href="mailto:muhamadridwan2029@gmail.com">Email me</a>
+<a class="lg-pill" href="https://www.imdb.com/name/nm16166576/" target="_blank" rel="noopener">IMDb profile</a>
+<a class="lg-pill" href="#filmography">Filmography</a>
 </div>
 </div>
-<figure style="flex: 1 1 260px; max-width: 320px; margin: 0">
-<img src="img/29325f9cfd.jpg" alt="Portrait of Muhamad Ridwan" style="width: 100%; aspect-ratio: 432 / 535; object-fit: cover; display: block; box-shadow: 0 20px 50px rgba(0,0,0,0.6)">
-</figure>
+<a class="lg-play" href="#work"><span class="lg-play-ring"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="4" y="4" width="6.5" height="9" rx="1"/><rect x="13.5" y="4" width="6.5" height="9" rx="1"/><path d="M4 17h16M4 20h10"/></svg></span><span>See the work</span></a>
+<figure class="lg-card"><img src="img/29325f9cfd.jpg" alt="Portrait of Muhamad Ridwan"></figure>
+<div class="lg-hero-foot">
+<div class="lg-updates"><span>Get in touch</span><a href="mailto:muhamadridwan2029@gmail.com" class="lg-field">muhamadridwan2029@gmail.com<i><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 6.5 8.5 6.5 8.5-6.5"/></svg></i></a></div>
+<div class="lg-follow"><span>Find MUHAMAD RIDWAN</span><div><a class="lg-circle" href="https://www.imdb.com/name/nm16166576/" target="_blank" rel="noopener" aria-label="IMDb"><svg viewBox="0 0 48 24" width="26" height="13" aria-hidden="true"><rect width="48" height="24" rx="4" fill="#F5C518"/><text x="24" y="17" text-anchor="middle" font-family="Arial Black,Arial" font-weight="900" font-size="13" fill="#000">IMDb</text></svg></a><a class="lg-circle" href="mailto:muhamadridwan2029@gmail.com" aria-label="Email"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 6.5 8.5 6.5 8.5-6.5"/></svg></a></div></div>
 </div>
+<a class="lg-circle lg-scroll" href="#about" aria-label="Scroll down"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></a>
 </section>
 
-<section id="about" style="background: #121215">
-<div class="wrap" style="padding-top: 100px; padding-bottom: 100px; display: flex; flex-wrap: wrap; gap: 56px; align-items: flex-start">
+<section id="about" class="lg-sec">
+<div class="wrap" style="padding-top: 90px; padding-bottom: 90px; display: flex; flex-wrap: wrap; gap: 56px; align-items: flex-start">
 <img src="img/b14c3deaed.jpg" alt="Monkey Man poster" style="flex: 1 1 300px; max-width: 400px; min-width: 0; aspect-ratio: 2 / 3; object-fit: cover; display: block; box-shadow: 0 20px 50px rgba(0,0,0,0.6)">
 <div style="flex: 999 1 460px; min-width: 0; display: flex; flex-direction: column; gap: 24px">
 <span style="font-weight: 700; font-size: 15px; letter-spacing: 0.06em">About MUHAMAD RIDWAN</span>
@@ -68,10 +173,10 @@ a{color:#E0B04A}a:hover{opacity:0.85}
 </div>
 </section>
 
-<section id="work">
-<div class="wrap" style="padding-top: 100px; padding-bottom: 100px; display: flex; flex-direction: column; gap: 44px">
-<div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 16px"><h2 style="margin: 0; font-weight: 800; font-size: clamp(32px, 4vw, 48px); text-transform: uppercase; letter-spacing: 0.01em; line-height: 1">The work</h2><span style="font-size: 15px; color: #A9A39A">Films and series I've worked on · click a poster for IMDb</span></div>
-<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 40px 24px">
+<section id="work" class="lg-sec">
+<div class="wrap" style="padding-top: 90px; padding-bottom: 90px; display: flex; flex-direction: column; gap: 44px">
+<div class="lg-title"><h2>The work</h2><span class="lg-line"></span><span class="lg-arrows"><button type="button" class="lg-arrow" data-dir="-1" aria-label="Previous">&#8592;</button><button type="button" class="lg-arrow" data-dir="1" aria-label="Next">&#8594;</button></span></div><p class="lg-sub">Films and series I've worked on · click a poster for IMDb</p>
+<div class="lg-slider">
 <a href="https://www.imdb.com/title/tt9214772/" target="_blank" rel="noopener" title="Monkey Man on IMDb" style="display: flex; flex-direction: column; gap: 12px; min-width: 0; text-decoration: none; color: #F4F1EC">
 <img src="img/b14c3deaed.jpg" alt="Monkey Man poster" style="width: 100%; aspect-ratio: 2 / 3; object-fit: cover; display: block; box-shadow: 0 12px 30px rgba(0,0,0,0.5)">
 <span style="display: flex; flex-direction: column; gap: 2px"><span style="font-weight: 700; font-size: 16px; text-transform: uppercase; letter-spacing: 0.02em">Monkey Man</span><span style="font-size: 13px; color: #A9A39A">2024 · DIT · Indonesia unit</span></span>
@@ -192,9 +297,9 @@ a{color:#E0B04A}a:hover{opacity:0.85}
 </div>
 </section>
 
-<section id="onset" style="background: #121215">
-<div class="wrap" style="padding-top: 100px; padding-bottom: 100px; display: flex; flex-direction: column; gap: 44px">
-<h2 style="margin: 0; font-weight: 800; font-size: clamp(32px, 4vw, 48px); text-transform: uppercase; letter-spacing: 0.01em; line-height: 1">On set</h2>
+<section id="onset" class="lg-sec">
+<div class="wrap" style="padding-top: 90px; padding-bottom: 90px; display: flex; flex-direction: column; gap: 44px">
+<div class="lg-title"><h2>On set</h2><span class="lg-line"></span></div>
 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 36px">
 <div style="padding-left: 18px; border-left: 2px solid #E0B04A"><h3 style="margin: 0 0 8px; font-size: 18px; font-weight: 700">The data</h3><p style="margin: 0; color: #D3CEC6; font-size: 16px">Every card offloaded with checksum verification and backed up to separate drives before it goes back to camera, with a report for each day.</p></div>
 <div style="padding-left: 18px; border-left: 2px solid #E0B04A"><h3 style="margin: 0 0 8px; font-size: 18px; font-weight: 700">The look</h3><p style="margin: 0; color: #D3CEC6; font-size: 16px">LUTs built and managed with the DP, a consistent look from camera to camera, and skin tones kept natural.</p></div>
@@ -213,9 +318,9 @@ a{color:#E0B04A}a:hover{opacity:0.85}
 </div>
 </section>
 
-<section id="filmography">
-<div class="wrap" style="padding-top: 100px; padding-bottom: 100px; display: flex; flex-direction: column; gap: 40px">
-<div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 16px"><h2 style="margin: 0; font-weight: 800; font-size: clamp(32px, 4vw, 48px); text-transform: uppercase; letter-spacing: 0.01em; line-height: 1">Filmography</h2><span style="font-size: 15px; color: #A9A39A">Underlined titles open on IMDb · <a href="https://www.imdb.com/name/nm16166576/">Full credits</a></span></div>
+<section id="filmography" class="lg-sec">
+<div class="wrap" style="padding-top: 90px; padding-bottom: 90px; display: flex; flex-direction: column; gap: 40px">
+<div class="lg-title"><h2>Filmography</h2><span class="lg-line"></span></div><p class="lg-sub">Underlined titles open on IMDb · <a href="https://www.imdb.com/name/nm16166576/">Full credits</a></p>
 <div style="columns: 2 440px; column-gap: 56px">
 <div style="display: flex; gap: 24px; padding: 18px 0; border-top: 1px solid #2A2A2E; break-inside: avoid">
 <span style="flex: 0 0 56px; font-weight: 700; font-size: 15px; color: #E0B04A">2026</span>
@@ -275,9 +380,7 @@ a{color:#E0B04A}a:hover{opacity:0.85}
 </div>
 </section>
 
-<section id="contact" style="position: relative; overflow: hidden">
-<img src="img/4efa304461.jpg" alt="" aria-hidden="true" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0.3; filter: blur(3px)">
-<div aria-hidden="true" style="position: absolute; inset: 0; background: rgba(8,8,10,0.6)"></div>
+<section id="contact" class="lg-sec lg-contact">
 <div class="wrap" style="position: relative; padding-top: 110px; padding-bottom: 110px; display: flex; flex-direction: column; gap: 24px; align-items: flex-start">
 <h2 style="margin: 0; font-weight: 900; font-size: clamp(40px, 6vw, 80px); line-height: 0.95; text-transform: uppercase">Shooting in<br>Indonesia?</h2>
 <p style="margin: 0; font-size: 20px; max-width: 620px; color: #E4DFD7">I've worked with many crews from abroad, and I'm happy to help your workflow fit with the local team. Let's talk about your shoot.</p>
@@ -288,10 +391,38 @@ a{color:#E0B04A}a:hover{opacity:0.85}
 </div>
 </section>
 
-<footer class="wrap" style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; padding-top: 24px; padding-bottom: 24px; font-size: 13px; color: #A9A39A">
-<span>© 2026 Muhamad Ridwan</span><span>Digital Imaging Technician · Indonesia</span>
+<footer class="lg-foot">
+<a href="#top" class="lg-logo">RIDWAN<span>.</span>DIT</a>
+<div class="lg-foot-cols">
+<div><a href="#top">Home</a><a href="#about">About</a><a href="#work">The work</a></div>
+<div><a href="#onset">On set</a><a href="#filmography">Filmography</a><a href="#contact">Contact</a></div>
+<div><a href="https://www.imdb.com/name/nm16166576/" target="_blank" rel="noopener">IMDb</a><a href="mailto:muhamadridwan2029@gmail.com">Email</a></div>
+</div>
+<p>© 2026 Muhamad Ridwan · Digital Imaging Technician · Indonesia</p>
 </footer>
 
 </div>
+<script>
+(function(){
+var root=document.documentElement,head=document.getElementById('lgHead');
+function onScroll(){
+  var y=window.scrollY||0,k=Math.min(y/500,1);
+  root.style.setProperty('--blur',(1+k*13).toFixed(1)+'px');
+  root.style.setProperty('--shade',(0.45+k*0.38).toFixed(2));
+  head.classList.toggle('solid',y>40);
+  var best=null,ids=['top','about','work','onset','filmography','contact'];
+  ids.forEach(function(id){var el=document.getElementById(id);if(el&&el.getBoundingClientRect().top<window.innerHeight*0.45)best=id;});
+  document.querySelectorAll('.lg-dots a').forEach(function(a){a.classList.toggle('on',a.getAttribute('href')==='#'+best);});
+}
+window.addEventListener('scroll',onScroll,{passive:true});onScroll();
+var btn=document.getElementById('lgMenuBtn'),ov=document.getElementById('lgOverlay'),cl=document.getElementById('lgClose');
+function setMenu(open){ov.hidden=!open;btn.setAttribute('aria-expanded',open);document.body.style.overflow=open?'hidden':'';if(open)cl.focus();}
+btn.addEventListener('click',function(){setMenu(true);});cl.addEventListener('click',function(){setMenu(false);});
+ov.addEventListener('click',function(e){if(e.target.tagName==='A')setMenu(false);});
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!ov.hidden)setMenu(false);});
+document.querySelectorAll('.lg-arrow').forEach(function(b){b.addEventListener('click',function(){
+  var sl=b.closest('section').querySelector('.lg-slider');if(sl)sl.scrollBy({left:parseInt(b.dataset.dir,10)*sl.clientWidth*0.8,behavior:'smooth'});});});
+})();
+</script>
 </body>
 </html>
