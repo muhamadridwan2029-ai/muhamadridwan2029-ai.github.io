@@ -105,6 +105,21 @@ body>div{position:relative;z-index:1}
 }
 @media (prefers-reduced-motion:reduce){.lg-mosaic,.lg-shade{transition:none}html{scroll-behavior:auto}}
 </style>
+<style>
+.lg-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:36px 22px;perspective:1100px}
+.lg-grid>a{position:relative;transform-style:preserve-3d;transition:transform .35s cubic-bezier(.2,.7,.2,1),opacity .35s,filter .35s;will-change:transform}
+.lg-grid>a img{transition:box-shadow .35s,outline-color .35s;outline:2px solid transparent}
+.lg-grid>a>span:last-child>span:first-child{transition:color .3s}
+.lg-grid>a:hover{opacity:1;z-index:2}
+.lg-grid>a:hover img{box-shadow:0 26px 60px rgba(0,0,0,.75),0 0 38px rgba(224,176,74,.3) !important;outline-color:rgba(224,176,74,.85)}
+.lg-grid>a:hover>span:last-child>span:first-child{color:#E0B04A}
+.lg-glare{position:absolute;left:0;right:0;top:0;aspect-ratio:2/3;pointer-events:none;opacity:0;transition:opacity .3s;background:radial-gradient(circle at var(--gx,50%) var(--gy,30%),rgba(255,255,255,.3),transparent 55%)}
+.lg-grid>a:hover .lg-glare{opacity:1}
+@media (hover:hover){.lg-grid:hover>a:not(:hover){opacity:.5;filter:saturate(.6)}}
+.lg-grid>a.lg-pre{opacity:0;transform:translateY(40px) scale(.96)}
+@media (max-width:640px){.lg-grid{grid-template-columns:repeat(2,1fr);gap:26px 14px}}
+@media (prefers-reduced-motion:reduce){.lg-grid>a,.lg-grid>a img{transition:none}.lg-grid>a.lg-pre{opacity:1;transform:none}}
+</style>
 </head>
 <body>
 <div style="color: #F4F1EC; font-family: 'Montserrat', 'Helvetica Neue', Arial, sans-serif; font-size: 17px; line-height: 1.6">
@@ -175,8 +190,8 @@ body>div{position:relative;z-index:1}
 
 <section id="work" class="lg-sec">
 <div class="wrap" style="padding-top: 90px; padding-bottom: 90px; display: flex; flex-direction: column; gap: 44px">
-<div class="lg-title"><h2>The work</h2><span class="lg-line"></span><span class="lg-arrows"><button type="button" class="lg-arrow" data-dir="-1" aria-label="Previous">&#8592;</button><button type="button" class="lg-arrow" data-dir="1" aria-label="Next">&#8594;</button></span></div><p class="lg-sub">Films and series I've worked on · click a poster for IMDb</p>
-<div class="lg-slider">
+<div class="lg-title"><h2>The work</h2><span class="lg-line"></span></div><p class="lg-sub">Films and series I've worked on · hover to look closer, click a poster for IMDb</p>
+<div class="lg-grid" id="lgGrid">
 <a href="https://www.imdb.com/title/tt9214772/" target="_blank" rel="noopener" title="Monkey Man on IMDb" style="display: flex; flex-direction: column; gap: 12px; min-width: 0; text-decoration: none; color: #F4F1EC">
 <img src="img/b14c3deaed.jpg" alt="Monkey Man poster" style="width: 100%; aspect-ratio: 2 / 3; object-fit: cover; display: block; box-shadow: 0 12px 30px rgba(0,0,0,0.5)">
 <span style="display: flex; flex-direction: column; gap: 2px"><span style="font-weight: 700; font-size: 16px; text-transform: uppercase; letter-spacing: 0.02em">Monkey Man</span><span style="font-size: 13px; color: #A9A39A">2024 · DIT · Indonesia unit</span></span>
@@ -422,6 +437,32 @@ ov.addEventListener('click',function(e){if(e.target.tagName==='A')setMenu(false)
 document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!ov.hidden)setMenu(false);});
 document.querySelectorAll('.lg-arrow').forEach(function(b){b.addEventListener('click',function(){
   var sl=b.closest('section').querySelector('.lg-slider');if(sl)sl.scrollBy({left:parseInt(b.dataset.dir,10)*sl.clientWidth*0.8,behavior:'smooth'});});});
+})();
+</script>
+<script>
+(function(){
+var g=document.getElementById('lgGrid');if(!g)return;
+var cards=[].slice.call(g.children),reduce=matchMedia('(prefers-reduced-motion: reduce)').matches,fine=matchMedia('(hover: hover) and (pointer: fine)').matches;
+cards.forEach(function(a){var gl=document.createElement('span');gl.className='lg-glare';a.insertBefore(gl,a.querySelector('img').nextSibling);});
+if(!reduce&&'IntersectionObserver' in window){
+  cards.forEach(function(a){a.classList.add('lg-pre');});
+  var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){var a=e.target,i=cards.indexOf(a)%6;a.style.transitionDelay=(i*60)+'ms';a.classList.remove('lg-pre');setTimeout(function(){a.style.transitionDelay='';},800);io.unobserve(a);}});},{rootMargin:'0px 0px -8% 0px'});
+  cards.forEach(function(a){io.observe(a);});
+}
+if(!fine||reduce)return;
+var hovered=null;
+cards.forEach(function(a){
+  a.addEventListener('mouseenter',function(){hovered=a;});
+  a.addEventListener('mousemove',function(e){var r=a.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;
+    a.style.transform='translateY(-12px) scale(1.07) rotateX('+((0.5-y)*12).toFixed(2)+'deg) rotateY('+((x-0.5)*14).toFixed(2)+'deg)';
+    a.style.setProperty('--gx',(x*100).toFixed(1)+'%');a.style.setProperty('--gy',(y*100).toFixed(1)+'%');});
+  a.addEventListener('mouseleave',function(){hovered=null;a.style.transform='';});
+});
+var raf=0,mx=0,my=0;
+function lean(){raf=0;cards.forEach(function(a){if(a===hovered)return;var r=a.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,dx=mx-cx,dy=my-cy,d=Math.sqrt(dx*dx+dy*dy)||1;
+  if(d<340){var k=1-d/340;a.style.transform='translate('+(dx/d*7*k).toFixed(1)+'px,'+(dy/d*7*k-5*k).toFixed(1)+'px) scale('+(1+0.03*k).toFixed(3)+')';}else if(a.style.transform)a.style.transform='';});}
+g.addEventListener('mousemove',function(e){mx=e.clientX;my=e.clientY;if(!raf)raf=requestAnimationFrame(lean);});
+g.addEventListener('mouseleave',function(){cards.forEach(function(a){a.style.transform='';});});
 })();
 </script>
 </body>
