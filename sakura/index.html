@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Grabstill SAKURA</title>
+<meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#4a1029">
+<meta property="og:title" content="Grabstill SAKURA"><meta property="og:description" content="Pilih day untuk membuka foto grabstill.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Kaku+Gothic+New:wght@400;700&display=swap"><style>
+:root{color-scheme:light dark;--bg:light-dark(#fff3f5,#1c0811);--ink:light-dark(#350c1e,#ffe6ec);--soft:light-dark(#7d4a5d,#d9a3b3);--card:light-dark(#ffffff,#32101f);--line:light-dark(#efc6d1,#5a2539);--red:light-dark(#c81e3a,#ff8096);--onred:light-dark(#ffffff,#2a0a16)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Zen Kaku Gothic New",system-ui,sans-serif;overflow-x:clip}
+h1,h2,.no{font-family:"Dela Gothic One","Zen Kaku Gothic New",sans-serif;font-weight:400;line-height:1.05;margin:0}
+p{margin:0}.wrap{max-width:1240px;margin:auto;padding-inline:max(5vw,16px)}
+header{background:#4a1029;color:#ffe9ee;position:relative;overflow:hidden}
+header .wrap{padding-block:clamp(36px,6vw,76px);position:relative}
+header svg{position:absolute;right:0;top:0;height:100%;width:62%}
+@media(max-width:759px){header .wrap{padding-bottom:180px}header svg{top:auto;bottom:0;height:160px;width:100%}}
+h1{font-size:clamp(34px,6vw,52px)}header p{margin-top:12px;max-width:21em;color:#f8c4d0}
+button,.go{font:700 16px/1.2 "Zen Kaku Gothic New",system-ui,sans-serif;min-height:44px;padding:11px 18px;border:0;border-radius:6px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+.go,.pri{background:var(--red);color:var(--onred)}header .pri{background:#ffc2d0;color:#4a1029}
+.sec{background:transparent;color:inherit;box-shadow:inset 0 0 0 1.5px currentColor}
+:focus-visible{outline:3px solid #e8506d;outline-offset:3px}
+main{padding-block:clamp(24px,4vw,48px)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:20px}
+article{position:relative;background:var(--card);border:1px solid var(--line);border-radius:8px;overflow:hidden;display:flex;flex-direction:column}
+.frame{aspect-ratio:2.39;background:#f3a9bb;color:#4a1029;position:relative;overflow:hidden;display:flex;align-items:flex-end;padding:14px 18px;text-decoration:none}
+article:nth-child(3n+2) .frame{background:#c81e3a;color:#fff}article:nth-child(3n) .frame{background:#4a1029;color:#ffc2d0}
+.frame img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.frame svg{position:absolute;right:-6%;top:-20%;height:120%;opacity:.35}
+.no{font-size:clamp(40px,5vw,56px);position:relative}
+.txt{padding:16px 18px 18px;display:flex;flex-direction:column;gap:6px;flex:1}.txt h2{font-size:20px}
+.txt p{color:var(--soft);overflow-wrap:anywhere}.txt .go{margin-top:auto}.txt .note{color:var(--ink);padding-bottom:8px}
+.ed{display:flex;gap:10px;margin-top:8px}.ed button{flex:1}
+.go::after{content:"";position:absolute;inset:0}.ed{position:relative;z-index:1}article:hover .go{text-decoration:underline}.frame img+.no{color:#fff;text-shadow:0 1px 10px #000c}
+.empty{text-align:center;padding:clamp(40px,8vw,90px) 16px;border:2px dashed var(--line);border-radius:8px}.empty p{color:var(--soft);margin:10px auto 0;max-width:34em}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<header><div id="art"></div><div class="wrap"><h1>Grabstill SAKURA</h1><p>Pilih day untuk membuka foto grabstill di Google Photos.</p></div></header>
+<main class="wrap"><div class="grid" id="list"></div></main>
+<!-- Tambah day baru: satu baris per hari. -->
+<script type="application/json" id="data">{"days":[
+{"id":"dmxzu956p","no":1,"date":"2026-12-19","url":"https://photos.app.goo.gl/ahpWTq4qVq6SibXR7","note":"","cover":""},
+{"id":"dmxzua741","no":2,"date":"2026-12-20","url":"https://photos.app.goo.gl/LpfESVQfBct2mZdk7","note":"","cover":""},
+{"id":"dmxzuavs1","no":3,"date":"2026-12-21","url":"https://photos.app.goo.gl/przrfHfKd6GyAsW2A","note":"","cover":""},
+{"id":"dmxzubh01","no":4,"date":"2026-12-23","url":"https://photos.app.goo.gl/kjUTap3ij6TkbD9R6","note":"","cover":""}
+]}</script>
+<script>
+{
+const $=i=>document.getElementById(i), days=JSON.parse($('data').textContent).days;
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const flower=(x,y,r,c,a=0)=>`<g transform="translate(${x} ${y}) rotate(${a}) scale(${r})">${[0,72,144,216,288].map(d=>`<path transform="rotate(${d})" d="M0 0C-9-6-9-18-3-22L0-19L3-22C9-18 9-6 0 0Z" fill="${c}"/>`).join('')}<circle r="3.4" fill="#c81e3a"/></g>`;
+const branch=`<svg viewBox="0 0 600 300" preserveAspectRatio="xMaxYMid slice" aria-hidden="true"><path d="M610 40C500 70 440 90 380 150S270 220 210 226M440 96C420 60 390 40 350 34M380 150C400 200 440 220 480 262" fill="none" stroke="#22060f" stroke-width="9" stroke-linecap="round"/>${[[560,58,2.4,'#ffc2d0',10],[480,84,1.9,'#f58fa8',40],[350,34,2.2,'#ffdbe3',0],[400,52,1.4,'#f58fa8',20],[410,136,2.6,'#ffc2d0',55],[330,184,1.8,'#ffdbe3',15],[212,226,1.7,'#f58fa8',30],[270,214,1.2,'#ffc2d0',0],[480,262,2.3,'#ffdbe3',25],[430,214,1.5,'#f58fa8',50],[545,150,1.1,'#f58fa8',12]].map(f=>flower(...f)).join('')}</svg>`;
+const bloom=`<svg viewBox="-26 -26 52 52" aria-hidden="true">${flower(0,0,1,'currentColor',12)}</svg>`;
+const tgl=d=>{const [y,m,g]=(d||'').split('-').map(Number);return y?new Date(y,m-1,g).toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'}):''};
+const okUrl=u=>/^https:\/\/(photos\.app\.goo\.gl\/|photos\.google\.com\/share\/)\S+/.test(u);
+$('art').outerHTML=branch;
+$('list').innerHTML=days.filter(d=>okUrl(d.url)).sort((a,b)=>a.no-b.no).map(d=>`<article><div class="frame">${bloom}<span class="no">Day ${esc(d.no)}</span></div><div class="txt"><p>${esc(tgl(d.date))}</p>${d.note?`<p class="note">${esc(d.note)}</p>`:''}<a class="go" href="${esc(d.url)}" target="_blank" rel="noopener" aria-label="Buka grabstill Day ${esc(d.no)}">Buka grabstill</a></div></article>`).join('');
+}
+</script></body></html>
