@@ -35,16 +35,10 @@ article:nth-child(3n+2) .frame{background:#c81e3a;color:#fff}article:nth-child(3
 </style></head><body>
 <header><div id="art"></div><div class="wrap"><h1>Grabstill SAKURA</h1><p>Pilih day untuk membuka foto grabstill di Google Photos.</p></div></header>
 <main class="wrap"><div class="grid" id="list"></div></main>
-<!-- Tambah day baru: satu baris per hari. -->
-<script type="application/json" id="data">{"days":[
-{"id":"dmxzu956p","no":1,"date":"2026-12-19","url":"https://photos.app.goo.gl/ahpWTq4qVq6SibXR7","note":"","cover":""},
-{"id":"dmxzua741","no":2,"date":"2026-12-20","url":"https://photos.app.goo.gl/LpfESVQfBct2mZdk7","note":"","cover":""},
-{"id":"dmxzuavs1","no":3,"date":"2026-12-21","url":"https://photos.app.goo.gl/przrfHfKd6GyAsW2A","note":"","cover":""},
-{"id":"dmxzubh01","no":4,"date":"2026-12-23","url":"https://photos.app.goo.gl/kjUTap3ij6TkbD9R6","note":"","cover":""}
-]}</script>
+<!-- Daftar day ada di days.txt -->
 <script>
 {
-const $=i=>document.getElementById(i), days=JSON.parse($('data').textContent).days;
+const $=i=>document.getElementById(i);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const flower=(x,y,r,c,a=0)=>`<g transform="translate(${x} ${y}) rotate(${a}) scale(${r})">${[0,72,144,216,288].map(d=>`<path transform="rotate(${d})" d="M0 0C-9-6-9-18-3-22L0-19L3-22C9-18 9-6 0 0Z" fill="${c}"/>`).join('')}<circle r="3.4" fill="#c81e3a"/></g>`;
 const branch=`<svg viewBox="0 0 600 300" preserveAspectRatio="xMaxYMid slice" aria-hidden="true"><path d="M610 40C500 70 440 90 380 150S270 220 210 226M440 96C420 60 390 40 350 34M380 150C400 200 440 220 480 262" fill="none" stroke="#22060f" stroke-width="9" stroke-linecap="round"/>${[[560,58,2.4,'#ffc2d0',10],[480,84,1.9,'#f58fa8',40],[350,34,2.2,'#ffdbe3',0],[400,52,1.4,'#f58fa8',20],[410,136,2.6,'#ffc2d0',55],[330,184,1.8,'#ffdbe3',15],[212,226,1.7,'#f58fa8',30],[270,214,1.2,'#ffc2d0',0],[480,262,2.3,'#ffdbe3',25],[430,214,1.5,'#f58fa8',50],[545,150,1.1,'#f58fa8',12]].map(f=>flower(...f)).join('')}</svg>`;
@@ -52,6 +46,10 @@ const bloom=`<svg viewBox="-26 -26 52 52" aria-hidden="true">${flower(0,0,1,'cur
 const tgl=d=>{const [y,m,g]=(d||'').split('-').map(Number);return y?new Date(y,m-1,g).toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'}):''};
 const okUrl=u=>/^https:\/\/(photos\.app\.goo\.gl\/|photos\.google\.com\/share\/)\S+/.test(u);
 $('art').outerHTML=branch;
-$('list').innerHTML=days.filter(d=>okUrl(d.url)).sort((a,b)=>a.no-b.no).map(d=>`<article><div class="frame">${bloom}<span class="no">Day ${esc(d.no)}</span></div><div class="txt"><p>${esc(tgl(d.date))}</p>${d.note?`<p class="note">${esc(d.note)}</p>`:''}<a class="go" href="${esc(d.url)}" target="_blank" rel="noopener" aria-label="Buka grabstill Day ${esc(d.no)}">Buka grabstill</a></div></article>`).join('');
+// Tiap baris days.txt: day | dd-mm-yyyy | link | catatan
+const parse=t=>t.split(/\r?\n/).filter(l=>!/^\s*#/.test(l)).map(l=>{const url=(l.match(/https:\/\/[^\s|]+/)||[''])[0],[a,b='']=url?l.split(url):[''],m=a.match(/(\d{1,2})[-\/](\d{1,2})[-\/](\d{4})/);
+  return {no:+(a.match(/\d+/)||[0])[0],date:m?[m[3],m[2].padStart(2,'0'),m[1].padStart(2,'0')].join('-'):'',url,note:b.replace(/^[\s|]+/,'').trim()}}).filter(d=>d.no&&okUrl(d.url));
+const show=days=>$('list').innerHTML=days.sort((a,b)=>a.no-b.no).map(d=>`<article><div class="frame">${bloom}<span class="no">Day ${esc(d.no)}</span></div><div class="txt"><p>${esc(tgl(d.date))}</p>${d.note?`<p class="note">${esc(d.note)}</p>`:''}<a class="go" href="${esc(d.url)}" target="_blank" rel="noopener" aria-label="Buka grabstill Day ${esc(d.no)}">Buka grabstill</a></div></article>`).join('');
+fetch('days.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():Promise.reject()).then(t=>show(parse(t))).catch(()=>$('list').textContent='Daftar belum bisa dimuat. Coba muat ulang halaman ini.');
 }
 </script></body></html>
