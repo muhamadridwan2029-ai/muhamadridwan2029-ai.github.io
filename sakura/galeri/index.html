@@ -14,6 +14,9 @@ nav{display:flex;gap:8px;overflow-x:auto;padding-block:20px}nav button{flex:none
 button{font:700 16px/1.2 "Zen Kaku Gothic New",system-ui,sans-serif;min-height:44px;padding:11px 18px;border:0;border-radius:6px;cursor:pointer;background:transparent;color:inherit;box-shadow:inset 0 0 0 1.5px currentColor}
 .pri,nav [aria-pressed=true]{background:var(--red);color:var(--onred);box-shadow:none}button:disabled{opacity:.55}
 :focus-visible{outline:3px solid #e8506d;outline-offset:2px}
+img{-webkit-user-drag:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;pointer-events:none}
+.tutup .f img,.tutup #big{filter:blur(28px)}.tutup #cap{visibility:hidden}@media print{body{display:none}}
+.foto{position:relative;overflow:hidden;border-radius:4px}#cap{position:absolute;inset:-30%;display:flex;flex-wrap:wrap;align-content:space-around;justify-content:space-around;gap:26px 34px;transform:rotate(-18deg);pointer-events:none;user-select:none;-webkit-user-select:none;color:#fff;opacity:.16;font:700 15px Verdana,sans-serif;text-shadow:0 1px 2px #000}
 .kep{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding-bottom:14px}.kep p{flex:1 1 200px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;padding-bottom:120px}@media(max-width:520px){.grid{grid-template-columns:1fr 1fr;gap:8px}}
 .t{position:relative;border-radius:6px;overflow:hidden;background:#12060b;aspect-ratio:2.39}.t.on{outline:4px solid var(--red);outline-offset:-1px}
@@ -30,7 +33,7 @@ label{display:grid;gap:6px;font-weight:700}input{font:16px "Zen Kaku Gothic New"
 </style></head><body>
 <header><div id="art"></div><div class="wrap"><a class="back" href="../">Semua day</a><h1>Grabstill SAKURA</h1><p>Lihat foto dengan bebas. Centang yang mau diunduh, lalu isi email Anda.</p></div></header>
 <main class="wrap"><nav id="days" aria-label="Pilih day"></nav><div class="kep"><p id="info" role="status">Memuat foto...</p><button id="all" hidden>Pilih semua</button></div><div class="grid" id="list"></div></main><div id="bar" hidden><p id="bt" role="status"></p><button id="kos">Batal pilih</button><button class="pri" id="dls">Unduh pilihan</button></div>
-<dialog id="v" aria-label="Foto"><img id="big" alt=""><div class="bar"><p id="nm"></p><button id="prev" aria-label="Foto sebelumnya">Sebelumnya</button><button id="next" aria-label="Foto berikutnya">Berikutnya</button><button id="pil">Pilih</button><button class="pri" id="dl">Unduh foto ini</button><button id="x">Tutup</button></div><p class="err" id="verr" role="alert"></p><p class="kecil" id="who"></p></dialog>
+<dialog id="v" aria-label="Foto"><div class="foto"><img id="big" alt=""><div id="cap" aria-hidden="true"></div></div><div class="bar"><p id="nm"></p><button id="prev" aria-label="Foto sebelumnya">Sebelumnya</button><button id="next" aria-label="Foto berikutnya">Berikutnya</button><button id="pil">Pilih</button><button class="pri" id="dl">Unduh foto ini</button><button id="x">Tutup</button></div><p class="err" id="verr" role="alert"></p><p class="kecil" id="who"></p></dialog>
 <dialog id="m" aria-labelledby="mt"><h2 id="mt">Konfirmasi email</h2>
 <form id="fe" novalidate><p id="cara">Kami kirim kode 6 angka ke email ini.</p><label>Email<input id="email" type="email" autocomplete="email" inputmode="email"></label>
 <p class="kecil">Email Anda akan tertulis di tengah foto dan di data file yang diunduh. Setiap unduhan dicatat: email, foto, dan waktunya.</p>
@@ -52,7 +55,9 @@ const kirim=async b=>{const r=await fetch(API,{method:'POST',headers:{'Content-T
 let bolehUnduh=true,kuat=0,pakaiKode=true,hari=[],no=0,foto=[],ix=0,sesi=null;
 try{sesi=JSON.parse(localStorage.getItem(KEY))}catch{}
 const ingat=s=>{sesi=s;try{s?localStorage.setItem(KEY,JSON.stringify(s)):localStorage.removeItem(KEY)}catch{}siapa()};
-const siapa=()=>{$('who').textContent=sesi?'Unduhan memakai email '+sesi.email+'. ':'';if(sesi){const b=document.createElement('button');b.textContent='Ganti email';b.style.cssText='min-height:32px;padding:4px 10px;font-size:14px';b.onclick=()=>ingat(null);$('who').append(b)}};
+// Kalau pengunjung sudah konfirmasi email, emailnya ikut tampil di layar saat melihat foto besar.
+const capLayar=()=>{const t=sesi?sesi.email+' '+new Date().toLocaleString('id-ID',{dateStyle:'short',timeStyle:'short'}):'';$('cap').replaceChildren(...(t?Array.from({length:36},()=>{const x=document.createElement('span');x.textContent=t;return x}):[]))};
+const siapa=()=>{capLayar();$('who').textContent=sesi?'Unduhan memakai email '+sesi.email+'. ':'';if(sesi){const b=document.createElement('button');b.textContent='Ganti email';b.style.cssText='min-height:32px;padding:4px 10px;font-size:14px';b.onclick=()=>ingat(null);$('who').append(b)}};
 const src=f=>f.p||API+'?lihat='+encodeURIComponent(f.id)+'&w='+kuat;
 const day=n=>{no=n;history.replaceState(null,'','#day-'+n);const H=hari.find(h=>h.no===n);foto=H?.foto||[];for(const b of $('days').children)b.setAttribute('aria-pressed',+b.dataset.n===n);$('info').textContent=foto.length?[tgl(H.tgl),H.catatan,foto.length+' foto'].filter(Boolean).join(', '):'Belum ada foto untuk Day '+n+'.';
   $('all').hidden=!bolehUnduh||!foto.length;antre=[];
@@ -96,6 +101,12 @@ $('fe').onsubmit=e=>{e.preventDefault();tombol($('kirim'),'Mengirim...',async()=
 $('fk').onsubmit=e=>{e.preventDefault();tombol($('cek'),'Memeriksa...',async()=>{const j=await(await kirim({a:'masuk',email:$('email').value,kode:$('kode').value})).json();ingat({email:j.email,sesi:j.sesi});$('m').close();lanjut?.()})};
 $('ulang').onclick=()=>langkah(false);document.querySelector('[data-batal]').onclick=()=>$('m').close();
 $('dl').onclick=unduh;$('dls').onclick=unduhPilihan;$('kos').onclick=()=>{pilihan.clear();tanda()};$('pil').onclick=()=>pilih(foto[ix],!pilihan.has(foto[ix].id));$('all').onclick=()=>{const semua=foto.every(f=>pilihan.has(f.id));for(const f of foto)semua?pilihan.delete(f.id):pilihan.set(f.id,f);tanda()};$('x').onclick=()=>$('v').close();$('prev').onclick=()=>buka(ix-1);$('next').onclick=()=>buka(ix+1);
+// Penghalang: tidak mencegah screenshot sepenuhnya, tetapi mempersulit dan menyembunyikan foto saat halaman tidak aktif.
+const tutup=v=>document.documentElement.classList.toggle('tutup',v);let buram;
+addEventListener('blur',()=>tutup(true));addEventListener('focus',()=>tutup(false));document.addEventListener('visibilitychange',()=>tutup(document.hidden));
+addEventListener('pointerdown',()=>{if(document.hasFocus())tutup(false)},true);
+for(const n of ['contextmenu','dragstart'])document.addEventListener(n,e=>{if(e.target.closest('.t,.foto'))e.preventDefault()});
+addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(k==='printscreen'||((e.metaKey||e.ctrlKey)&&(k==='p'||k==='s'))||(e.metaKey&&e.shiftKey)){tutup(true);clearTimeout(buram);buram=setTimeout(()=>tutup(false),4000);if(k==='p'||k==='s')e.preventDefault()}},true);
 addEventListener('hashchange',()=>{const h=hari.find(h=>location.hash==='#day-'+h.no);if(h&&h.no!==no)day(h.no)});
 $('v').onkeydown=e=>{if(e.key==='ArrowLeft')buka(ix-1);if(e.key==='ArrowRight')buka(ix+1)};
 kirim({a:'daftar'}).then(r=>r.json()).then(j=>{pakaiKode=j.kode;kuat=j.w||0;bolehUnduh=j.unduh;$('dl').hidden=$('pil').hidden=!j.unduh;if(!j.kode){$('cara').textContent='Isi email Anda untuk mengunduh.';$('kirim').textContent='Unduh'}hari=j.hari.sort((a,b)=>a.no-b.no);$('days').replaceChildren(...hari.map(h=>{const b=document.createElement('button');b.dataset.n=h.no;b.textContent='Day '+h.no;b.onclick=()=>day(h.no);return b}));if(hari.length)day(hari.find(h=>location.hash==='#day-'+h.no)?.no??hari.at(-1).no);else $('info').textContent='Belum ada foto.'}).catch(e=>$('info').textContent=pesan(e));
