@@ -33,7 +33,7 @@ article:nth-child(3n+2) .frame{background:#c81e3a;color:#fff}article:nth-child(3
 .empty{text-align:center;padding:clamp(40px,8vw,90px) 16px;border:2px dashed var(--line);border-radius:8px}.empty p{color:var(--soft);margin:10px auto 0;max-width:34em}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body>
-<header><div id="art"></div><div class="wrap"><h1>Grabstill SAKURA</h1><p>Pilih day untuk melihat foto. Unduh dengan konfirmasi email.</p></div></header>
+<header><div id="art"></div><div class="wrap"><h1>Grabstill SAKURA</h1><p>Pilih day, lalu konfirmasi email untuk melihat foto.</p></div></header>
 <main class="wrap"><div class="grid" id="list"></div></main>
 <script>
 {
@@ -46,11 +46,11 @@ const tgl=d=>{const [y,m,g]=(d||'').split('-').map(Number);return y?new Date(y,m
 $('art').outerHTML=branch;
 const API='https://yepvjgmzpeoewzvifxsf.supabase.co/functions/v1/sakura', REST='https://yepvjgmzpeoewzvifxsf.supabase.co/rest/v1/sakura_cover?select=img&hash=eq.';
 let kuat=0;
-const show=j=>{kuat=j.w||0;$('list').innerHTML=j.hari.sort((a,b)=>a.no-b.no).map(d=>`<article><div class="frame" data-cv="${esc(d.cv||'')}" data-f="${esc(d.foto[0]?.id||'')}" data-p="${esc(d.foto[0]?.p||'')}">${bloom}<span class="no">Day ${esc(d.no)}</span></div><div class="txt"><p>${esc(tgl(d.tgl))}</p>${d.catatan?`<p class="note">${esc(d.catatan)}</p>`:''}<p>${esc(d.foto.length)} foto</p><a class="go" href="galeri/#day-${esc(d.no)}" aria-label="Buka grabstill Day ${esc(d.no)}">Buka grabstill</a></div></article>`).join('')||'<p>Belum ada foto.</p>'};
+const show=j=>{kuat=j.w||0;$('list').innerHTML=j.hari.sort((a,b)=>a.no-b.no).map(d=>`<article><div class="frame" data-cv="${esc(d.cv||'')}" data-f="${esc(d.foto[0]?.id||'')}" data-p="${esc(d.foto[0]?.p||(d.foto[0]?.q?API+d.foto[0].q:''))}">${bloom}<span class="no">Day ${esc(d.no)}</span></div><div class="txt"><p>${esc(tgl(d.tgl))}</p>${d.catatan?`<p class="note">${esc(d.catatan)}</p>`:''}<p>${esc(d.jumlah)} foto</p><a class="go" href="galeri/#day-${esc(d.no)}" aria-label="Buka grabstill Day ${esc(d.no)}">Buka grabstill</a></div></article>`).join('')||'<p>Belum ada foto.</p>'};
 // Sampul: foto sampul pilihan pemilik, atau foto pertama day itu. Dimuat menyusul supaya daftar langsung tampil.
-const sampul=async f=>{if(f.dataset.cv){const j=await fetch(REST+encodeURIComponent(f.dataset.cv),{headers:{apikey:'sb_publishable_Zrb0dpx5RS8GQpKF_2cP9A_1ROSBy_e'}}).then(r=>r.json()),s=j[0]?.img;if(/^data:image\/jpeg;base64,[\w+/=]+$/.test(s||''))return s}return f.dataset.p||(f.dataset.f?API+'?lihat='+encodeURIComponent(f.dataset.f)+'&w='+kuat:'')};
+const sampul=async f=>{if(f.dataset.cv){const j=await fetch(REST+encodeURIComponent(f.dataset.cv),{headers:{apikey:'sb_publishable_Zrb0dpx5RS8GQpKF_2cP9A_1ROSBy_e'}}).then(r=>r.json()),s=j[0]?.img;if(/^data:image\/jpeg;base64,[\w+/=]+$/.test(s||''))return s}return f.dataset.p||''};
 const covers=async()=>{for(const f of document.querySelectorAll('.frame')){try{const s=await sampul(f);if(!s)continue;const i=new Image();i.alt='';i.src=s;await i.decode();f.querySelector('svg').replaceWith(i)}catch{}}};
 $('list').innerHTML='<p>Memuat...</p>';
-fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:'{"a":"daftar"}'}).then(r=>r.ok?r.json():Promise.reject()).then(show).then(covers).catch(()=>$('list').textContent='Daftar belum bisa dimuat. Coba muat ulang halaman ini.');
+fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({a:'daftar',sesi:(()=>{try{return JSON.parse(localStorage.getItem('sakura-sesi'))?.sesi}catch{}})()})}).then(r=>r.ok?r.json():Promise.reject()).then(show).then(covers).catch(()=>$('list').textContent='Daftar belum bisa dimuat. Coba muat ulang halaman ini.');
 }
 </script></body></html>

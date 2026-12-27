@@ -17,6 +17,7 @@ button{font:700 16px/1.2 "Zen Kaku Gothic New",system-ui,sans-serif;min-height:4
 img{-webkit-user-drag:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;pointer-events:none}
 .tutup .f img,.tutup #big{filter:blur(28px)}.tutup #cap{visibility:hidden}@media print{body{display:none}}
 .foto{position:relative;overflow:hidden;border-radius:4px}#cap{position:absolute;inset:-30%;display:flex;flex-wrap:wrap;align-content:space-around;justify-content:space-around;gap:26px 34px;transform:rotate(-18deg);pointer-events:none;user-select:none;-webkit-user-select:none;color:#fff;opacity:.16;font:700 15px Verdana,sans-serif;text-shadow:0 1px 2px #000}
+#masuk{border:2px dashed var(--line);border-radius:8px;padding:clamp(32px,6vw,70px) 16px;text-align:center;margin-bottom:60px}#masuk p{color:var(--soft);margin:10px 0 20px}#cap,#cap2{display:flex;flex-wrap:wrap;align-content:space-around;justify-content:space-around;gap:26px 34px;transform:rotate(-18deg);pointer-events:none;user-select:none;-webkit-user-select:none;font:700 15px Verdana,sans-serif}#cap2{position:fixed;inset:-25%;color:#8a5265;opacity:.2;gap:70px 60px;overflow:hidden}#cap2:empty{display:none}
 .kep{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding-bottom:14px}.kep p{flex:1 1 200px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;padding-bottom:120px}@media(max-width:520px){.grid{grid-template-columns:1fr 1fr;gap:8px}}
 .t{position:relative;border-radius:6px;overflow:hidden;background:#12060b;aspect-ratio:2.39}.t.on{outline:4px solid var(--red);outline-offset:-1px}
@@ -31,16 +32,16 @@ label{display:grid;gap:6px;font-weight:700}input{font:16px "Zen Kaku Gothic New"
 .kecil{font-size:14px;color:var(--soft)}.err{color:var(--red);font-weight:700}.err:empty{display:none}.row{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body>
-<header><div id="art"></div><div class="wrap"><a class="back" href="../">Semua day</a><h1>Grabstill SAKURA</h1><p>Lihat foto dengan bebas. Centang yang mau diunduh, lalu isi email Anda.</p></div></header>
-<main class="wrap"><nav id="days" aria-label="Pilih day"></nav><div class="kep"><p id="info" role="status">Memuat foto...</p><button id="all" hidden>Pilih semua</button></div><div class="grid" id="list"></div></main><div id="bar" hidden><p id="bt" role="status"></p><button id="kos">Batal pilih</button><button class="pri" id="dls">Unduh pilihan</button></div>
+<header><div id="art"></div><div class="wrap"><a class="back" href="../">Semua day</a><h1>Grabstill SAKURA</h1><p>Centang foto yang mau diunduh. Setiap unduhan memakai email Anda.</p></div></header>
+<main class="wrap"><nav id="days" aria-label="Pilih day"></nav><div class="kep"><p id="info" role="status">Memuat foto...</p><button id="all" hidden>Pilih semua</button></div><div id="masuk" hidden><h2>Konfirmasi email untuk melihat foto</h2><p>Cukup sekali untuk perangkat ini, berlaku 14 hari.</p><button class="pri" id="mk">Masukkan email</button></div><div class="grid" id="list"></div></main><div id="cap2" aria-hidden="true"></div><div id="bar" hidden><p id="bt" role="status"></p><button id="kos">Batal pilih</button><button class="pri" id="dls">Unduh pilihan</button></div>
 <dialog id="v" aria-label="Foto"><div class="foto"><img id="big" alt=""><div id="cap" aria-hidden="true"></div></div><div class="bar"><p id="nm"></p><button id="prev" aria-label="Foto sebelumnya">Sebelumnya</button><button id="next" aria-label="Foto berikutnya">Berikutnya</button><button id="pil">Pilih</button><button class="pri" id="dl">Unduh foto ini</button><button id="x">Tutup</button></div><p class="err" id="verr" role="alert"></p><p class="kecil" id="who"></p></dialog>
 <dialog id="m" aria-labelledby="mt"><h2 id="mt">Konfirmasi email</h2>
 <form id="fe" novalidate><p id="cara">Kami kirim kode 6 angka ke email ini.</p><label>Email<input id="email" type="email" autocomplete="email" inputmode="email"></label>
-<p class="kecil">Email Anda akan tertulis di tengah foto dan di data file yang diunduh. Setiap unduhan dicatat: email, foto, dan waktunya.</p>
+<p class="kecil">Email Anda akan tampil di layar saat melihat foto, dan tertulis di foto yang diunduh. Kunjungan dan unduhan dicatat dengan email ini.</p>
 <div class="row"><button type="button" data-batal>Batal</button><button class="pri" id="kirim">Kirim kode</button></div></form>
 <form id="fk" novalidate hidden><p id="ke"></p><label>Kode 6 angka<input id="kode" inputmode="numeric" autocomplete="one-time-code" maxlength="7"></label>
 <p class="kecil">Belum masuk? Cek folder Spam, atau tunggu satu menit lalu ganti email atau minta kode lagi.</p>
-<div class="row"><button type="button" id="ulang">Ganti email atau kirim lagi</button><button class="pri" id="cek">Konfirmasi dan unduh</button></div></form>
+<div class="row"><button type="button" id="ulang">Ganti email atau kirim lagi</button><button class="pri" id="cek">Konfirmasi</button></div></form>
 <p class="err" id="merr" role="alert" style="margin-top:12px"></p></dialog>
 <script>
 {
@@ -56,9 +57,9 @@ let bolehUnduh=true,kuat=0,pakaiKode=true,hari=[],no=0,foto=[],ix=0,sesi=null;
 try{sesi=JSON.parse(localStorage.getItem(KEY))}catch{}
 const ingat=s=>{sesi=s;try{s?localStorage.setItem(KEY,JSON.stringify(s)):localStorage.removeItem(KEY)}catch{}siapa()};
 // Kalau pengunjung sudah konfirmasi email, emailnya ikut tampil di layar saat melihat foto besar.
-const capLayar=()=>{const t=sesi?sesi.email+' '+new Date().toLocaleString('id-ID',{dateStyle:'short',timeStyle:'short'}):'';$('cap').replaceChildren(...(t?Array.from({length:36},()=>{const x=document.createElement('span');x.textContent=t;return x}):[]))};
-const siapa=()=>{capLayar();$('who').textContent=sesi?'Unduhan memakai email '+sesi.email+'. ':'';if(sesi){const b=document.createElement('button');b.textContent='Ganti email';b.style.cssText='min-height:32px;padding:4px 10px;font-size:14px';b.onclick=()=>ingat(null);$('who').append(b)}};
-const src=f=>f.p||API+'?lihat='+encodeURIComponent(f.id)+'&w='+kuat;
+const capLayar=()=>{const t=sesi?sesi.email+' '+new Date().toLocaleString('id-ID',{dateStyle:'short',timeStyle:'short'}):'';$('cap').replaceChildren(...(t?Array.from({length:36},()=>{const x=document.createElement('span');x.textContent=t;return x}):[]));$('cap2').replaceChildren(...[...$('cap').children].slice(0,28).map(x=>x.cloneNode(true)))};
+const siapa=()=>{capLayar();$('who').textContent=sesi?'Unduhan memakai email '+sesi.email+'. ':'';if(sesi){const b=document.createElement('button');b.textContent='Ganti email';b.style.cssText='min-height:32px;padding:4px 10px;font-size:14px';b.onclick=()=>{ingat(null);if(terkunci!==null){$('v').close();daftar()}};$('who').append(b)}};
+const src=f=>f.p||API+f.q;
 const day=n=>{no=n;history.replaceState(null,'','#day-'+n);const H=hari.find(h=>h.no===n);foto=H?.foto||[];for(const b of $('days').children)b.setAttribute('aria-pressed',+b.dataset.n===n);$('info').textContent=foto.length?[tgl(H.tgl),H.catatan,foto.length+' foto'].filter(Boolean).join(', '):'Belum ada foto untuk Day '+n+'.';
   $('all').hidden=!bolehUnduh||!foto.length;antre=[];
   $('list').replaceChildren(...foto.map((f,i)=>{const t=document.createElement('div'),b=document.createElement('button');t.className='t';t.dataset.id=f.id;b.className='f';b.textContent='Memuat...';b.setAttribute('aria-label','Buka '+f.nama);b.onclick=()=>buka(i);t.append(b);
@@ -67,7 +68,7 @@ const day=n=>{no=n;history.replaceState(null,'','#day-'+n);const H=hari.find(h=>
 // Thumbnail dimuat bertahap (6 sekaligus) dan dicoba ulang, supaya server Google Drive tidak kewalahan.
 let antre=[],kerja=0;
 const muat=()=>{while(kerja<6&&antre.length){const {t,ke}=antre.shift();if(!t.isConnected)continue;kerja++;const m=new Image();m.alt='';
-  m.onload=()=>{kerja--;t.firstChild.replaceChildren(m);muat()};m.onerror=()=>{kerja--;if(ke<3)setTimeout(()=>{antre.push({t,ke:ke+1});muat()},1500*(ke+1));else t.firstChild.textContent='Belum termuat';muat()};const f=foto.find(f=>f.id===t.dataset.id);m.src=ke?src({id:t.dataset.id})+'&u='+ke:src(f||{id:t.dataset.id})}};
+  m.onload=()=>{kerja--;t.firstChild.replaceChildren(m);muat()};m.onerror=()=>{kerja--;if(ke<3)setTimeout(()=>{antre.push({t,ke:ke+1});muat()},1500*(ke+1));else t.firstChild.textContent='Belum termuat';muat()};const f=foto.find(f=>f.id===t.dataset.id);if(!f){kerja--;continue}m.src=ke?API+f.q+'&u='+ke:src(f)}};
 const mata=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){mata.unobserve(e.target);antre.push({t:e.target,ke:0})}muat()},{rootMargin:'400px'});
 const pilihan=new Map();
 const pilih=(f,on)=>{on?pilihan.set(f.id,f):pilihan.delete(f.id);tanda()};
@@ -97,9 +98,9 @@ const unduhPilihan=async()=>{if(sibuk||!pilihan.size)return;lanjut=unduhPilihan;
 const langkah=k=>{$('fe').hidden=k;$('fk').hidden=!k;$('merr').textContent='';$(k?'kode':'email').focus()};
 const konfirmasi=()=>{$('m').showModal();langkah(false)};
 const tombol=async(b,t,fn)=>{const s=b.textContent;b.disabled=true;b.textContent=t;$('merr').textContent='';try{await fn()}catch(e){$('merr').textContent=pesan(e)}finally{b.disabled=false;b.textContent=s}};
-$('fe').onsubmit=e=>{e.preventDefault();tombol($('kirim'),'Mengirim...',async()=>{if(!pakaiKode){const j=await(await kirim({a:'tanpa_kode',email:$('email').value})).json();ingat({email:j.email,sesi:j.sesi});$('m').close();lanjut?.();return}await kirim({a:'kode',email:$('email').value});$('ke').textContent='Kode sudah dikirim ke '+$('email').value.trim()+'.';$('kode').value='';langkah(true)})};
+$('fe').onsubmit=e=>{e.preventDefault();tombol($('kirim'),'Mengirim...',async()=>{if(!pakaiKode){lanjut??=daftar;const j=await(await kirim({a:'tanpa_kode',email:$('email').value})).json();ingat({email:j.email,sesi:j.sesi});$('m').close();lanjut?.();return}await kirim({a:'kode',email:$('email').value});$('ke').textContent='Kode sudah dikirim ke '+$('email').value.trim()+'.';$('kode').value='';langkah(true)})};
 $('fk').onsubmit=e=>{e.preventDefault();tombol($('cek'),'Memeriksa...',async()=>{const j=await(await kirim({a:'masuk',email:$('email').value,kode:$('kode').value})).json();ingat({email:j.email,sesi:j.sesi});$('m').close();lanjut?.()})};
-$('ulang').onclick=()=>langkah(false);document.querySelector('[data-batal]').onclick=()=>$('m').close();
+$('mk').onclick=()=>{lanjut=daftar;konfirmasi()};$('ulang').onclick=()=>langkah(false);document.querySelector('[data-batal]').onclick=()=>$('m').close();
 $('dl').onclick=unduh;$('dls').onclick=unduhPilihan;$('kos').onclick=()=>{pilihan.clear();tanda()};$('pil').onclick=()=>pilih(foto[ix],!pilihan.has(foto[ix].id));$('all').onclick=()=>{const semua=foto.every(f=>pilihan.has(f.id));for(const f of foto)semua?pilihan.delete(f.id):pilihan.set(f.id,f);tanda()};$('x').onclick=()=>$('v').close();$('prev').onclick=()=>buka(ix-1);$('next').onclick=()=>buka(ix+1);
 // Penghalang: tidak mencegah screenshot sepenuhnya, tetapi mempersulit dan menyembunyikan foto saat halaman tidak aktif.
 const tutup=v=>document.documentElement.classList.toggle('tutup',v);let buram;
@@ -107,8 +108,14 @@ addEventListener('blur',()=>tutup(true));addEventListener('focus',()=>tutup(fals
 addEventListener('pointerdown',()=>{if(document.hasFocus())tutup(false)},true);
 for(const n of ['contextmenu','dragstart'])document.addEventListener(n,e=>{if(e.target.closest('.t,.foto'))e.preventDefault()});
 addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(k==='printscreen'||((e.metaKey||e.ctrlKey)&&(k==='p'||k==='s'))||(e.metaKey&&e.shiftKey)){tutup(true);clearTimeout(buram);buram=setTimeout(()=>tutup(false),4000);if(k==='p'||k==='s')e.preventDefault()}},true);
-addEventListener('hashchange',()=>{const h=hari.find(h=>location.hash==='#day-'+h.no);if(h&&h.no!==no)day(h.no)});
+addEventListener('hashchange',()=>{if(terkunci)return;const h=hari.find(h=>location.hash==='#day-'+h.no);if(h&&h.no!==no)day(h.no)});
 $('v').onkeydown=e=>{if(e.key==='ArrowLeft')buka(ix-1);if(e.key==='ArrowRight')buka(ix+1)};
-kirim({a:'daftar'}).then(r=>r.json()).then(j=>{pakaiKode=j.kode;kuat=j.w||0;bolehUnduh=j.unduh;$('dl').hidden=$('pil').hidden=!j.unduh;if(!j.kode){$('cara').textContent='Isi email Anda untuk mengunduh.';$('kirim').textContent='Unduh'}hari=j.hari.sort((a,b)=>a.no-b.no);$('days').replaceChildren(...hari.map(h=>{const b=document.createElement('button');b.dataset.n=h.no;b.textContent='Day '+h.no;b.onclick=()=>day(h.no);return b}));if(hari.length)day(hari.find(h=>location.hash==='#day-'+h.no)?.no??hari.at(-1).no);else $('info').textContent='Belum ada foto.'}).catch(e=>$('info').textContent=pesan(e));
+let terkunci=null;
+const daftar=()=>kirim({a:'daftar',galeri:true,sesi:sesi?.sesi}).then(r=>r.json()).then(j=>{terkunci=j.wajib?j.kunci:null;pakaiKode=j.kode;kuat=j.w||0;bolehUnduh=j.unduh;$('dl').hidden=$('pil').hidden=!j.unduh;
+  $('cara').textContent=j.kode?'Kami kirim kode 6 angka ke email ini.':'Isi email Anda.';$('kirim').textContent=j.kode?'Kirim kode':'Lanjut';hari=j.hari.sort((a,b)=>a.no-b.no);siapa();
+  $('masuk').hidden=!j.kunci;$('days').hidden=!!j.kunci;
+  if(j.kunci){if(sesi)ingat(null);pilihan.clear();foto=[];$('list').replaceChildren();$('all').hidden=true;$('info').textContent='';tanda();lanjut=daftar;if(!$('m').open)konfirmasi();return}
+  $('days').replaceChildren(...hari.map(h=>{const b=document.createElement('button');b.dataset.n=h.no;b.textContent='Day '+h.no;b.onclick=()=>day(h.no);return b}));if(hari.length)day(hari.find(h=>location.hash==='#day-'+h.no)?.no??hari.at(-1).no);else $('info').textContent='Belum ada foto.'}).catch(e=>$('info').textContent=pesan(e));
+daftar();
 }
 </script></body></html>
