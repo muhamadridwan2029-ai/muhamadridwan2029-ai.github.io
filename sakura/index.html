@@ -33,7 +33,7 @@ article:nth-child(3n+2) .frame{background:#c81e3a;color:#fff}article:nth-child(3
 .empty{text-align:center;padding:clamp(40px,8vw,90px) 16px;border:2px dashed var(--line);border-radius:8px}.empty p{color:var(--soft);margin:10px auto 0;max-width:34em}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body>
-<header><div id="art"></div><div class="wrap"><h1>Grabstill SAKURA</h1><p>Pilih day untuk membuka foto grabstill di Google Photos.</p></div></header>
+<header><div id="art"></div><div class="wrap"><h1>Grabstill SAKURA</h1><p>Pilih day untuk melihat foto. Unduh dengan konfirmasi email.</p></div></header>
 <main class="wrap"><div class="grid" id="list"></div></main>
 <script>
 {
@@ -43,19 +43,14 @@ const flower=(x,y,r,c,a=0)=>`<g transform="translate(${x} ${y}) rotate(${a}) sca
 const branch=`<svg viewBox="0 0 600 300" preserveAspectRatio="xMaxYMid slice" aria-hidden="true"><path d="M610 40C500 70 440 90 380 150S270 220 210 226M440 96C420 60 390 40 350 34M380 150C400 200 440 220 480 262" fill="none" stroke="#22060f" stroke-width="9" stroke-linecap="round"/>${[[560,58,2.4,'#ffc2d0',10],[480,84,1.9,'#f58fa8',40],[350,34,2.2,'#ffdbe3',0],[400,52,1.4,'#f58fa8',20],[410,136,2.6,'#ffc2d0',55],[330,184,1.8,'#ffdbe3',15],[212,226,1.7,'#f58fa8',30],[270,214,1.2,'#ffc2d0',0],[480,262,2.3,'#ffdbe3',25],[430,214,1.5,'#f58fa8',50],[545,150,1.1,'#f58fa8',12]].map(f=>flower(...f)).join('')}</svg>`;
 const bloom=`<svg viewBox="-26 -26 52 52" aria-hidden="true">${flower(0,0,1,'currentColor',12)}</svg>`;
 const tgl=d=>{const [y,m,g]=(d||'').split('-').map(Number);return y?new Date(y,m-1,g).toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'}):''};
-const okUrl=u=>/^https:\/\/(photos\.app\.goo\.gl\/|photos\.google\.com\/share\/)\S+/.test(u);
 $('art').outerHTML=branch;
-// Tiap baris days.txt: day | dd-mm-yyyy | link | catatan
-const parse=t=>t.split(/\r?\n/).filter(l=>!/^\s*#/.test(l)).map(l=>{const url=(l.match(/https:\/\/[^\s|]+/)||[''])[0],[a,b='']=url?l.split(url):[''],m=a.match(/(\d{1,2})[-\/](\d{1,2})[-\/](\d{4})/);
-  return {no:+(a.match(/\d+/)||[0])[0],date:m?[m[3],m[2].padStart(2,'0'),m[1].padStart(2,'0')].join('-'):'',url,note:b.replace(/^[\s|]+/,'').trim()}}).filter(d=>d.no&&okUrl(d.url));
-const show=days=>$('list').innerHTML=days.sort((a,b)=>a.no-b.no).map(d=>`<article><div class="frame" data-cv="${esc(d.cv||'')}">${bloom}<span class="no">Day ${esc(d.no)}</span></div><div class="txt"><p>${esc(tgl(d.date))}</p>${d.note?`<p class="note">${esc(d.note)}</p>`:''}<a class="go" href="${esc(d.url)}" target="_blank" rel="noopener" aria-label="Buka grabstill Day ${esc(d.no)}">Buka grabstill</a></div></article>`).join('');
-// Daftar terbaru datang dari database (diisi lewat halaman Kelola); days.txt hanya cadangan.
-const live=()=>fetch('https://yepvjgmzpeoewzvifxsf.supabase.co/rest/v1/sakura_grabstill?select=days&id=eq.1',{cache:'no-store',signal:AbortSignal.timeout(6000),headers:{apikey:'sb_publishable_Zrb0dpx5RS8GQpKF_2cP9A_1ROSBy_e'}}).then(r=>r.ok?r.json():Promise.reject()).then(j=>Array.isArray(j[0]?.days)?j[0].days.filter(d=>okUrl(d.url)):Promise.reject());
-const backup=()=>fetch('days.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():Promise.reject()).then(parse);
-// Foto sampul dimuat menyusul, satu per satu, supaya daftar langsung tampil.
-const covers=async()=>{for(const f of document.querySelectorAll('.frame[data-cv^=c]')){try{
-  const j=await fetch('https://yepvjgmzpeoewzvifxsf.supabase.co/rest/v1/sakura_cover?select=img&hash=eq.'+encodeURIComponent(f.dataset.cv),{headers:{apikey:'sb_publishable_Zrb0dpx5RS8GQpKF_2cP9A_1ROSBy_e'}}).then(r=>r.json()),src=j[0]?.img;
-  if(/^data:image\/jpeg;base64,[\w+/=]+$/.test(src||'')){const i=new Image();i.alt='';i.src=src;await i.decode();f.querySelector('svg').replaceWith(i)}}catch{}}};
-live().catch(backup).then(show).then(covers).catch(()=>$('list').textContent='Daftar belum bisa dimuat. Coba muat ulang halaman ini.');
+const API='https://yepvjgmzpeoewzvifxsf.supabase.co/functions/v1/sakura', REST='https://yepvjgmzpeoewzvifxsf.supabase.co/rest/v1/sakura_cover?select=img&hash=eq.';
+let kuat=0;
+const show=j=>{kuat=j.w||0;$('list').innerHTML=j.hari.sort((a,b)=>a.no-b.no).map(d=>`<article><div class="frame" data-cv="${esc(d.cv||'')}" data-f="${esc(d.foto[0]?.id||'')}">${bloom}<span class="no">Day ${esc(d.no)}</span></div><div class="txt"><p>${esc(tgl(d.tgl))}</p>${d.catatan?`<p class="note">${esc(d.catatan)}</p>`:''}<p>${esc(d.foto.length)} foto</p><a class="go" href="galeri/#day-${esc(d.no)}" aria-label="Buka grabstill Day ${esc(d.no)}">Buka grabstill</a></div></article>`).join('')||'<p>Belum ada foto.</p>'};
+// Sampul: foto sampul pilihan pemilik, atau foto pertama day itu. Dimuat menyusul supaya daftar langsung tampil.
+const sampul=async f=>{if(f.dataset.cv){const j=await fetch(REST+encodeURIComponent(f.dataset.cv),{headers:{apikey:'sb_publishable_Zrb0dpx5RS8GQpKF_2cP9A_1ROSBy_e'}}).then(r=>r.json()),s=j[0]?.img;if(/^data:image\/jpeg;base64,[\w+/=]+$/.test(s||''))return s}return f.dataset.f?API+'?lihat='+encodeURIComponent(f.dataset.f)+'&w='+kuat:''};
+const covers=async()=>{for(const f of document.querySelectorAll('.frame')){try{const s=await sampul(f);if(!s)continue;const i=new Image();i.alt='';i.src=s;await i.decode();f.querySelector('svg').replaceWith(i)}catch{}}};
+$('list').innerHTML='<p>Memuat...</p>';
+fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:'{"a":"daftar"}'}).then(r=>r.ok?r.json():Promise.reject()).then(show).then(covers).catch(()=>$('list').textContent='Daftar belum bisa dimuat. Coba muat ulang halaman ini.');
 }
 </script></body></html>
