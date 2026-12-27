@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Galeri Grabstill SAKURA</title>
+<meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#4a1029">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Kaku+Gothic+New:wght@400;700&display=swap"><style>
+:root{color-scheme:light dark;--bg:light-dark(#fff3f5,#1c0811);--ink:light-dark(#350c1e,#ffe6ec);--soft:light-dark(#7d4a5d,#d9a3b3);--card:light-dark(#ffffff,#32101f);--line:light-dark(#efc6d1,#5a2539);--red:light-dark(#c81e3a,#ff8096);--onred:light-dark(#ffffff,#2a0a16)}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Zen Kaku Gothic New",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Dela Gothic One","Zen Kaku Gothic New",sans-serif;font-weight:400;line-height:1.1;margin:0}p{margin:0}
+.wrap{max-width:1240px;margin:auto;padding-inline:max(5vw,16px)}
+header{background:#4a1029;color:#ffe9ee;position:relative;overflow:hidden}header .wrap{padding-block:clamp(28px,5vw,60px);position:relative}
+header svg{position:absolute;right:0;top:0;height:100%;width:62%}h1{font-size:clamp(32px,6vw,50px)}header p{margin-top:10px;max-width:24em;color:#f8c4d0}
+@media(max-width:759px){header .wrap{padding-bottom:150px}header svg{top:auto;bottom:0;height:130px;width:100%}}
+nav{display:flex;gap:8px;overflow-x:auto;padding-block:20px}nav button{flex:none}
+button{font:700 16px/1.2 "Zen Kaku Gothic New",system-ui,sans-serif;min-height:44px;padding:11px 18px;border:0;border-radius:6px;cursor:pointer;background:transparent;color:inherit;box-shadow:inset 0 0 0 1.5px currentColor}
+.pri,nav [aria-pressed=true]{background:var(--red);color:var(--onred);box-shadow:none}button:disabled{opacity:.55}
+:focus-visible{outline:3px solid #e8506d;outline-offset:2px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:14px;padding-bottom:60px}
+.f{padding:0;border-radius:6px;overflow:hidden;box-shadow:none;background:var(--card);aspect-ratio:2.39;display:block;width:100%}
+.f img{width:100%;height:100%;object-fit:contain;display:block;background:#12060b}
+dialog{border:0;color:var(--ink);background:var(--card)}dialog::backdrop{background:#12060be6}
+#v{width:min(1200px,calc(100vw - 20px));max-width:none;border-radius:8px;padding:12px}#v img{width:100%;max-height:72vh;object-fit:contain;display:block;background:#12060b;border-radius:4px}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}.bar p{flex:1 1 180px;overflow-wrap:anywhere;color:var(--soft)}
+#m{width:min(460px,calc(100vw - 24px));border-radius:10px;padding:24px}form{display:grid;gap:14px;margin-top:12px}
+label{display:grid;gap:6px;font-weight:700}input{font:16px "Zen Kaku Gothic New",system-ui,sans-serif;width:100%;min-height:46px;padding:9px 12px;border:1.5px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
+.kecil{font-size:14px;color:var(--soft)}.err{color:var(--red);font-weight:700}.err:empty{display:none}.row{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<header><div id="art"></div><div class="wrap"><h1>Grabstill SAKURA</h1><p>Lihat foto dengan bebas. Untuk mengunduh, konfirmasi email Anda dulu.</p></div></header>
+<main class="wrap"><nav id="days" aria-label="Pilih day"></nav><p id="info" role="status">Memuat foto...</p><div class="grid" id="list"></div></main>
+<dialog id="v" aria-label="Foto"><img id="big" alt=""><div class="bar"><p id="nm"></p><button id="prev" aria-label="Foto sebelumnya">Sebelumnya</button><button id="next" aria-label="Foto berikutnya">Berikutnya</button><button class="pri" id="dl">Unduh</button><button id="x">Tutup</button></div><p class="err" id="verr" role="alert"></p><p class="kecil" id="who"></p></dialog>
+<dialog id="m" aria-labelledby="mt"><h2 id="mt">Konfirmasi email</h2>
+<form id="fe" novalidate><p>Kami kirim kode 6 angka ke email ini.</p><label>Email<input id="email" type="email" autocomplete="email" inputmode="email"></label>
+<p class="kecil">Email Anda akan tertulis di tengah foto dan di data file yang diunduh. Setiap unduhan dicatat: email, foto, dan waktunya.</p>
+<div class="row"><button type="button" data-batal>Batal</button><button class="pri" id="kirim">Kirim kode</button></div></form>
+<form id="fk" novalidate hidden><p id="ke"></p><label>Kode 6 angka<input id="kode" inputmode="numeric" autocomplete="one-time-code" maxlength="7"></label>
+<p class="kecil">Belum masuk? Cek folder Spam, atau tunggu satu menit lalu ganti email atau minta kode lagi.</p>
+<div class="row"><button type="button" id="ulang">Ganti email atau kirim lagi</button><button class="pri" id="cek">Konfirmasi dan unduh</button></div></form>
+<p class="err" id="merr" role="alert" style="margin-top:12px"></p></dialog>
+<script>
+{
+const $=i=>document.getElementById(i), API='https://yepvjgmzpeoewzvifxsf.supabase.co/functions/v1/sakura', KEY='sakura-sesi';
+const flower=(x,y,r,c,a=0)=>`<g transform="translate(${x} ${y}) rotate(${a}) scale(${r})">${[0,72,144,216,288].map(d=>`<path transform="rotate(${d})" d="M0 0C-9-6-9-18-3-22L0-19L3-22C9-18 9-6 0 0Z" fill="${c}"/>`).join('')}<circle r="3.4" fill="#c81e3a"/></g>`;
+const branch=`<svg viewBox="0 0 600 300" preserveAspectRatio="xMaxYMid slice" aria-hidden="true"><path d="M610 40C500 70 440 90 380 150S270 220 210 226M440 96C420 60 390 40 350 34M380 150C400 200 440 220 480 262" fill="none" stroke="#22060f" stroke-width="9" stroke-linecap="round"/>${[[560,58,2.4,'#ffc2d0',10],[480,84,1.9,'#f58fa8',40],[350,34,2.2,'#ffdbe3',0],[400,52,1.4,'#f58fa8',20],[410,136,2.6,'#ffc2d0',55],[330,184,1.8,'#ffdbe3',15],[212,226,1.7,'#f58fa8',30],[270,214,1.2,'#ffc2d0',0],[480,262,2.3,'#ffdbe3',25],[430,214,1.5,'#f58fa8',50],[545,150,1.1,'#f58fa8',12]].map(f=>flower(...f)).join('')}</svg>`;
+$('art').outerHTML=branch;
+const PESAN={email_salah:'Alamat email belum benar.',tunggu:'Kode baru saja dikirim. Tunggu satu menit sebelum meminta lagi.',terlalu_sering:'Terlalu banyak permintaan untuk email ini. Coba lagi satu jam lagi.',kuota_email:'Batas pengiriman kode hari ini sudah habis. Coba lagi besok.',kode_salah:'Kode salah atau sudah lewat 10 menit.',belum_tersambung:'Unduhan belum aktif. Galeri ini masih uji coba.',tidak_ada:'Foto ini sudah tidak tersedia.',drive:'Foto belum bisa diambil. Coba lagi sebentar.'};
+const pesan=e=>PESAN[e.galat]||'Tidak tersambung. Periksa internet, lalu coba lagi.';
+const kirim=async b=>{const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)});if(!r.ok)throw await r.json().catch(()=>({}));return r};
+let hari=[],no=0,foto=[],ix=0,sesi=null;
+try{sesi=JSON.parse(localStorage.getItem(KEY))}catch{}
+const ingat=s=>{sesi=s;try{s?localStorage.setItem(KEY,JSON.stringify(s)):localStorage.removeItem(KEY)}catch{}siapa()};
+const siapa=()=>{$('who').textContent=sesi?'Unduhan memakai email '+sesi.email+'. ':'';if(sesi){const b=document.createElement('button');b.textContent='Ganti email';b.style.cssText='min-height:32px;padding:4px 10px;font-size:14px';b.onclick=()=>ingat(null);$('who').append(b)}};
+const src=f=>API+'?lihat='+encodeURIComponent(f.id);
+const day=n=>{no=n;foto=hari.find(h=>h.no===n)?.foto||[];for(const b of $('days').children)b.setAttribute('aria-pressed',+b.dataset.n===n);$('info').textContent=foto.length?foto.length+' foto':'Belum ada foto untuk Day '+n+'.';
+  $('list').replaceChildren(...foto.map((f,i)=>{const b=document.createElement('button'),m=new Image();b.className='f';m.loading='lazy';m.alt='Buka '+f.nama;m.src=src(f);b.append(m);b.onclick=()=>buka(i);return b}))};
+const buka=i=>{ix=(i+foto.length)%foto.length;const f=foto[ix];$('big').src=src(f);$('big').alt=f.nama;$('nm').textContent='Day '+no+', '+f.nama;$('verr').textContent='';siapa();$('v').open||$('v').showModal()};
+const unduh=async()=>{if(!sesi)return konfirmasi();const f=foto[ix];$('dl').disabled=true;$('dl').textContent='Menyiapkan...';$('verr').textContent='';
+  try{const r=await kirim({a:'unduh',id:f.id,sesi:sesi.sesi}),u=URL.createObjectURL(await r.blob()),a=document.createElement('a');a.href=u;a.download=r.headers.get('x-nama')||'SAKURA.jpg';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000)}
+  catch(e){if(e.galat==='masuk_dulu'){ingat(null);konfirmasi()}else $('verr').textContent=pesan(e)}finally{$('dl').disabled=false;$('dl').textContent='Unduh'}};
+const langkah=k=>{$('fe').hidden=k;$('fk').hidden=!k;$('merr').textContent='';$(k?'kode':'email').focus()};
+const konfirmasi=()=>{$('m').showModal();langkah(false)};
+const tombol=async(b,t,fn)=>{const s=b.textContent;b.disabled=true;b.textContent=t;$('merr').textContent='';try{await fn()}catch(e){$('merr').textContent=pesan(e)}finally{b.disabled=false;b.textContent=s}};
+$('fe').onsubmit=e=>{e.preventDefault();tombol($('kirim'),'Mengirim...',async()=>{await kirim({a:'kode',email:$('email').value});$('ke').textContent='Kode sudah dikirim ke '+$('email').value.trim()+'.';$('kode').value='';langkah(true)})};
+$('fk').onsubmit=e=>{e.preventDefault();tombol($('cek'),'Memeriksa...',async()=>{const j=await(await kirim({a:'masuk',email:$('email').value,kode:$('kode').value})).json();ingat({email:j.email,sesi:j.sesi});$('m').close();unduh()})};
+$('ulang').onclick=()=>langkah(false);document.querySelector('[data-batal]').onclick=()=>$('m').close();
+$('dl').onclick=unduh;$('x').onclick=()=>$('v').close();$('prev').onclick=()=>buka(ix-1);$('next').onclick=()=>buka(ix+1);
+$('v').onkeydown=e=>{if(e.key==='ArrowLeft')buka(ix-1);if(e.key==='ArrowRight')buka(ix+1)};
+kirim({a:'daftar'}).then(r=>r.json()).then(j=>{hari=j.hari.sort((a,b)=>a.no-b.no);$('days').replaceChildren(...hari.map(h=>{const b=document.createElement('button');b.dataset.n=h.no;b.textContent='Day '+h.no;b.onclick=()=>day(h.no);return b}));if(hari.length)day(hari.at(-1).no);else $('info').textContent='Belum ada foto.'}).catch(e=>$('info').textContent=pesan(e));
+}
+</script></body></html>
