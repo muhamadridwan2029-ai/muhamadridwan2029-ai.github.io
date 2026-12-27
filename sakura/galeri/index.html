@@ -53,16 +53,16 @@ let bolehUnduh=true,kuat=0,pakaiKode=true,hari=[],no=0,foto=[],ix=0,sesi=null;
 try{sesi=JSON.parse(localStorage.getItem(KEY))}catch{}
 const ingat=s=>{sesi=s;try{s?localStorage.setItem(KEY,JSON.stringify(s)):localStorage.removeItem(KEY)}catch{}siapa()};
 const siapa=()=>{$('who').textContent=sesi?'Unduhan memakai email '+sesi.email+'. ':'';if(sesi){const b=document.createElement('button');b.textContent='Ganti email';b.style.cssText='min-height:32px;padding:4px 10px;font-size:14px';b.onclick=()=>ingat(null);$('who').append(b)}};
-const src=f=>API+'?lihat='+encodeURIComponent(f.id)+'&w='+kuat;
+const src=f=>f.p||API+'?lihat='+encodeURIComponent(f.id)+'&w='+kuat;
 const day=n=>{no=n;history.replaceState(null,'','#day-'+n);const H=hari.find(h=>h.no===n);foto=H?.foto||[];for(const b of $('days').children)b.setAttribute('aria-pressed',+b.dataset.n===n);$('info').textContent=foto.length?[tgl(H.tgl),H.catatan,foto.length+' foto'].filter(Boolean).join(', '):'Belum ada foto untuk Day '+n+'.';
   $('all').hidden=!bolehUnduh||!foto.length;antre=[];
   $('list').replaceChildren(...foto.map((f,i)=>{const t=document.createElement('div'),b=document.createElement('button');t.className='t';t.dataset.id=f.id;b.className='f';b.textContent='Memuat...';b.setAttribute('aria-label','Buka '+f.nama);b.onclick=()=>buka(i);t.append(b);
     if(bolehUnduh){const l=document.createElement('label'),c=document.createElement('input');l.className='c';c.type='checkbox';c.setAttribute('aria-label','Pilih '+f.nama);c.onchange=()=>pilih(f,c.checked);l.append(c);t.append(l)}
     mata.observe(t);return t}));tanda()};
-// Thumbnail dimuat bertahap (4 sekaligus) dan dicoba ulang, supaya server Google Drive tidak kewalahan.
+// Thumbnail dimuat bertahap (6 sekaligus) dan dicoba ulang, supaya server Google Drive tidak kewalahan.
 let antre=[],kerja=0;
-const muat=()=>{while(kerja<4&&antre.length){const {t,ke}=antre.shift();if(!t.isConnected)continue;kerja++;const m=new Image();m.alt='';
-  m.onload=()=>{kerja--;t.firstChild.replaceChildren(m);muat()};m.onerror=()=>{kerja--;if(ke<3)setTimeout(()=>{antre.push({t,ke:ke+1});muat()},1500*(ke+1));else t.firstChild.textContent='Belum termuat';muat()};m.src=src({id:t.dataset.id})+(ke?'&u='+ke:'')}};
+const muat=()=>{while(kerja<6&&antre.length){const {t,ke}=antre.shift();if(!t.isConnected)continue;kerja++;const m=new Image();m.alt='';
+  m.onload=()=>{kerja--;t.firstChild.replaceChildren(m);muat()};m.onerror=()=>{kerja--;if(ke<3)setTimeout(()=>{antre.push({t,ke:ke+1});muat()},1500*(ke+1));else t.firstChild.textContent='Belum termuat';muat()};const f=foto.find(f=>f.id===t.dataset.id);m.src=ke?src({id:t.dataset.id})+'&u='+ke:src(f||{id:t.dataset.id})}};
 const mata=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){mata.unobserve(e.target);antre.push({t:e.target,ke:0})}muat()},{rootMargin:'400px'});
 const pilihan=new Map();
 const pilih=(f,on)=>{on?pilihan.set(f.id,f):pilihan.delete(f.id);tanda()};
