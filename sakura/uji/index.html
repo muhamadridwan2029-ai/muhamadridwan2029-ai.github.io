@@ -14,9 +14,12 @@ nav{display:flex;gap:8px;overflow-x:auto;padding-block:20px}nav button{flex:none
 button{font:700 16px/1.2 "Zen Kaku Gothic New",system-ui,sans-serif;min-height:44px;padding:11px 18px;border:0;border-radius:6px;cursor:pointer;background:transparent;color:inherit;box-shadow:inset 0 0 0 1.5px currentColor}
 .pri,nav [aria-pressed=true]{background:var(--red);color:var(--onred);box-shadow:none}button:disabled{opacity:.55}
 :focus-visible{outline:3px solid #e8506d;outline-offset:2px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:14px;padding-bottom:60px}
-.f{padding:0;border-radius:6px;overflow:hidden;box-shadow:none;background:var(--card);aspect-ratio:2.39;display:block;width:100%}
-.f img{width:100%;height:100%;object-fit:contain;display:block;background:#12060b}
+.kep{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding-bottom:14px}.kep p{flex:1 1 200px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;padding-bottom:120px}@media(max-width:520px){.grid{grid-template-columns:1fr 1fr;gap:8px}}
+.t{position:relative;border-radius:6px;overflow:hidden;background:#12060b;aspect-ratio:2.39}.t.on{outline:4px solid var(--red);outline-offset:-1px}
+.f{padding:0;border-radius:0;box-shadow:none;display:block;width:100%;height:100%;color:#d9a3b3;font-size:14px}.f img{width:100%;height:100%;object-fit:contain;display:block}
+.c{position:absolute;left:0;top:0;width:48px;height:48px;display:grid;place-items:center;cursor:pointer}.c input{width:24px;min-height:24px;height:24px;margin:0;padding:0;accent-color:#c81e3a;box-shadow:0 0 0 2px #fff8;border-radius:4px}
+#bar{position:fixed;left:0;right:0;bottom:0;background:#4a1029;color:#ffe9ee;padding:12px max(5vw,16px) calc(12px + env(safe-area-inset-bottom,0px));display:flex;flex-wrap:wrap;gap:10px;align-items:center;z-index:1}#bar p{flex:1 1 160px;font-weight:700}#bar .pri{background:#ffc2d0;color:#4a1029}
 dialog{border:0;color:var(--ink);background:var(--card)}dialog::backdrop{background:#12060be6}
 #v{width:min(1200px,calc(100vw - 20px));max-width:none;border-radius:8px;padding:12px}#v img{width:100%;max-height:72vh;object-fit:contain;display:block;background:#12060b;border-radius:4px}
 .bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}.bar p{flex:1 1 180px;overflow-wrap:anywhere;color:var(--soft)}
@@ -25,9 +28,9 @@ label{display:grid;gap:6px;font-weight:700}input{font:16px "Zen Kaku Gothic New"
 .kecil{font-size:14px;color:var(--soft)}.err{color:var(--red);font-weight:700}.err:empty{display:none}.row{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body>
-<header><div id="art"></div><div class="wrap"><h1>Grabstill SAKURA</h1><p>Lihat foto dengan bebas. Untuk mengunduh, isi email Anda dulu.</p></div></header>
-<main class="wrap"><nav id="days" aria-label="Pilih day"></nav><p id="info" role="status">Memuat foto...</p><div class="grid" id="list"></div></main>
-<dialog id="v" aria-label="Foto"><img id="big" alt=""><div class="bar"><p id="nm"></p><button id="prev" aria-label="Foto sebelumnya">Sebelumnya</button><button id="next" aria-label="Foto berikutnya">Berikutnya</button><button class="pri" id="dl">Unduh</button><button id="x">Tutup</button></div><p class="err" id="verr" role="alert"></p><p class="kecil" id="who"></p></dialog>
+<header><div id="art"></div><div class="wrap"><h1>Grabstill SAKURA</h1><p>Lihat foto dengan bebas. Centang yang mau diunduh, lalu isi email Anda.</p></div></header>
+<main class="wrap"><nav id="days" aria-label="Pilih day"></nav><div class="kep"><p id="info" role="status">Memuat foto...</p><button id="all" hidden>Pilih semua</button></div><div class="grid" id="list"></div></main><div id="bar" hidden><p id="bt" role="status"></p><button id="kos">Batal pilih</button><button class="pri" id="dls">Unduh pilihan</button></div>
+<dialog id="v" aria-label="Foto"><img id="big" alt=""><div class="bar"><p id="nm"></p><button id="prev" aria-label="Foto sebelumnya">Sebelumnya</button><button id="next" aria-label="Foto berikutnya">Berikutnya</button><button id="pil">Pilih</button><button class="pri" id="dl">Unduh foto ini</button><button id="x">Tutup</button></div><p class="err" id="verr" role="alert"></p><p class="kecil" id="who"></p></dialog>
 <dialog id="m" aria-labelledby="mt"><h2 id="mt">Konfirmasi email</h2>
 <form id="fe" novalidate><p id="cara">Kami kirim kode 6 angka ke email ini.</p><label>Email<input id="email" type="email" autocomplete="email" inputmode="email"></label>
 <p class="kecil">Email Anda akan tertulis di tengah foto dan di data file yang diunduh. Setiap unduhan dicatat: email, foto, dan waktunya.</p>
@@ -46,25 +49,54 @@ const tgl=d=>{const [y,m,g]=(d||'').split('-').map(Number);return y?new Date(y,m
 const PESAN={unduh_tutup:'Unduhan sedang ditutup oleh pemilik galeri.',perlu_kode:'Sekarang perlu kode verifikasi. Muat ulang halaman ini.',email_salah:'Alamat email belum benar.',tunggu:'Kode baru saja dikirim. Tunggu satu menit sebelum meminta lagi.',terlalu_sering:'Terlalu banyak permintaan untuk email ini. Coba lagi satu jam lagi.',kuota_email:'Batas pengiriman kode hari ini sudah habis. Coba lagi besok.',kode_salah:'Kode salah atau sudah lewat 10 menit.',belum_tersambung:'Unduhan belum aktif. Galeri ini masih uji coba.',tidak_ada:'Foto ini sudah tidak tersedia.',drive:'Foto belum bisa diambil. Coba lagi sebentar.'};
 const pesan=e=>PESAN[e.galat]||'Tidak tersambung. Periksa internet, lalu coba lagi.';
 const kirim=async b=>{const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)});if(!r.ok)throw await r.json().catch(()=>({}));return r};
-let kuat=0,pakaiKode=true,hari=[],no=0,foto=[],ix=0,sesi=null;
+let bolehUnduh=true,kuat=0,pakaiKode=true,hari=[],no=0,foto=[],ix=0,sesi=null;
 try{sesi=JSON.parse(localStorage.getItem(KEY))}catch{}
 const ingat=s=>{sesi=s;try{s?localStorage.setItem(KEY,JSON.stringify(s)):localStorage.removeItem(KEY)}catch{}siapa()};
 const siapa=()=>{$('who').textContent=sesi?'Unduhan memakai email '+sesi.email+'. ':'';if(sesi){const b=document.createElement('button');b.textContent='Ganti email';b.style.cssText='min-height:32px;padding:4px 10px;font-size:14px';b.onclick=()=>ingat(null);$('who').append(b)}};
 const src=f=>API+'?lihat='+encodeURIComponent(f.id)+'&w='+kuat;
 const day=n=>{no=n;const H=hari.find(h=>h.no===n);foto=H?.foto||[];for(const b of $('days').children)b.setAttribute('aria-pressed',+b.dataset.n===n);$('info').textContent=foto.length?[tgl(H.tgl),H.catatan,foto.length+' foto'].filter(Boolean).join(', '):'Belum ada foto untuk Day '+n+'.';
-  $('list').replaceChildren(...foto.map((f,i)=>{const b=document.createElement('button'),m=new Image();b.className='f';m.loading='lazy';m.alt='Buka '+f.nama;m.src=src(f);b.append(m);b.onclick=()=>buka(i);return b}))};
-const buka=i=>{ix=(i+foto.length)%foto.length;const f=foto[ix];$('big').src=src(f);$('big').alt=f.nama;$('nm').textContent='Day '+no+', '+f.nama;$('verr').textContent='';siapa();$('v').open||$('v').showModal()};
-const unduh=async()=>{if(!sesi)return konfirmasi();const f=foto[ix];$('dl').disabled=true;$('dl').textContent='Menyiapkan...';$('verr').textContent='';
-  try{const r=await kirim({a:'unduh',id:f.id,sesi:sesi.sesi}),u=URL.createObjectURL(await r.blob()),a=document.createElement('a');a.href=u;a.download=r.headers.get('x-nama')||'SAKURA.jpg';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000)}
-  catch(e){if(e.galat==='masuk_dulu'){ingat(null);konfirmasi()}else $('verr').textContent=pesan(e)}finally{$('dl').disabled=false;$('dl').textContent='Unduh'}};
+  $('all').hidden=!bolehUnduh||!foto.length;antre=[];
+  $('list').replaceChildren(...foto.map((f,i)=>{const t=document.createElement('div'),b=document.createElement('button');t.className='t';t.dataset.id=f.id;b.className='f';b.textContent='Memuat...';b.setAttribute('aria-label','Buka '+f.nama);b.onclick=()=>buka(i);t.append(b);
+    if(bolehUnduh){const l=document.createElement('label'),c=document.createElement('input');l.className='c';c.type='checkbox';c.setAttribute('aria-label','Pilih '+f.nama);c.onchange=()=>pilih(f,c.checked);l.append(c);t.append(l)}
+    mata.observe(t);return t}));tanda()};
+// Thumbnail dimuat bertahap (4 sekaligus) dan dicoba ulang, supaya server Google Drive tidak kewalahan.
+let antre=[],kerja=0;
+const muat=()=>{while(kerja<4&&antre.length){const {t,ke}=antre.shift();if(!t.isConnected)continue;kerja++;const m=new Image();m.alt='';
+  m.onload=()=>{kerja--;t.firstChild.replaceChildren(m);muat()};m.onerror=()=>{kerja--;if(ke<3)setTimeout(()=>{antre.push({t,ke:ke+1});muat()},1500*(ke+1));else t.firstChild.textContent='Belum termuat';muat()};m.src=src({id:t.dataset.id})+(ke?'&u='+ke:'')}};
+const mata=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){mata.unobserve(e.target);antre.push({t:e.target,ke:0})}muat()},{rootMargin:'400px'});
+const pilihan=new Map();
+const pilih=(f,on)=>{on?pilihan.set(f.id,f):pilihan.delete(f.id);tanda()};
+const tanda=()=>{for(const t of $('list').children){const on=pilihan.has(t.dataset.id),c=t.querySelector('input');t.classList.toggle('on',on);if(c)c.checked=on}
+  const semua=foto.length&&foto.every(f=>pilihan.has(f.id));$('all').textContent=semua?'Batal pilih Day ini':'Pilih semua Day ini';$('bar').hidden=!pilihan.size;if(!sibuk)$('bt').textContent=pilihan.size+' foto dipilih';if(foto[ix])$('pil').textContent=pilihan.has(foto[ix].id)?'Batal pilih':'Pilih'};
+const buka=i=>{ix=(i+foto.length)%foto.length;const f=foto[ix];$('big').src=src(f);$('big').alt=f.nama;$('nm').textContent='Day '+no+', '+f.nama;$('verr').textContent='';siapa();tanda();$('v').open||$('v').showModal()};
+const simpan=(b,nama)=>{const u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=nama;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000)};
+const ambil=async f=>{const r=await kirim({a:'unduh',id:f.id,sesi:sesi.sesi});return {nama:r.headers.get('x-nama')||'SAKURA.jpg',isi:new Uint8Array(await r.arrayBuffer())}};
+let sibuk=false,lanjut=null;
+const unduh=async()=>{lanjut=unduh;if(!sesi)return konfirmasi();const f=foto[ix];$('dl').disabled=true;$('dl').textContent='Menyiapkan...';$('verr').textContent='';
+  try{const x=await ambil(f);simpan(new Blob([x.isi],{type:'image/jpeg'}),x.nama)}
+  catch(e){if(e.galat==='masuk_dulu'){ingat(null);konfirmasi()}else $('verr').textContent=pesan(e)}finally{$('dl').disabled=false;$('dl').textContent='Unduh foto ini'}};
+// ZIP tanpa kompresi: JPG sudah terkompresi.
+const T=Array.from({length:256},(_,n)=>{for(let k=0;k<8;k++)n=n&1?3988292384^(n>>>1):n>>>1;return n>>>0});
+const crc=b=>{let c=-1;for(let i=0;i<b.length;i++)c=T[(c^b[i])&255]^(c>>>8);return (c^-1)>>>0};
+const zip=fs=>{const o=[],p=[],e=new TextEncoder(),d=new Date(),jam=d.getHours()<<11|d.getMinutes()<<5|d.getSeconds()>>1,hr=(d.getFullYear()-1980)<<9|(d.getMonth()+1)<<5|d.getDate();let off=0,pus=0;
+  for(const f of fs){const n=e.encode(f.nama),h=[20,0x800,0,jam,hr],c=crc(f.isi),buat=(sig,awal,len)=>{const v=new DataView(new ArrayBuffer(len));let q=0;v.setUint32(q,sig,true);q=4;for(const x of awal){v.setUint16(q,x,true);q+=2}for(const x of [c,f.isi.length,f.isi.length]){v.setUint32(q,x,true);q+=4}v.setUint16(q,n.length,true);return v};
+    const a=buat(0x04034b50,h,30),z=buat(0x02014b50,[20,...h],46);z.setUint32(42,off,true);o.push(a,n,f.isi);p.push(z,n);off+=30+n.length+f.isi.length;pus+=46+n.length}
+  const k=new DataView(new ArrayBuffer(22));k.setUint32(0,0x06054b50,true);k.setUint16(8,fs.length,true);k.setUint16(10,fs.length,true);k.setUint32(12,pus,true);k.setUint32(16,off,true);return new Blob([...o,...p,k],{type:'application/zip'})};
+const unduhPilihan=async()=>{if(sibuk||!pilihan.size)return;lanjut=unduhPilihan;if(!sesi)return konfirmasi();
+  sibuk=true;$('dls').disabled=$('kos').disabled=true;const minta=[...pilihan.values()],hasil=[];let i=0,gagal=0,henti=null;
+  const maju=()=>$('bt').textContent='Menyiapkan '+hasil.length+' dari '+minta.length+' foto...';maju();
+  const jalan=async()=>{while(i<minta.length&&!henti){const f=minta[i++];for(let ke=0;;ke++){try{hasil.push(await ambil(f));pilihan.delete(f.id);maju();break}catch(e){if(['masuk_dulu','unduh_tutup'].includes(e.galat)){henti=e;break}if(ke>=2){gagal++;break}await new Promise(r=>setTimeout(r,1500*(ke+1)))}}}};
+  await Promise.all([jalan(),jalan()]);sibuk=false;$('dls').disabled=$('kos').disabled=false;
+  if(hasil.length===1)simpan(new Blob([hasil[0].isi],{type:'image/jpeg'}),hasil[0].nama);else if(hasil.length)simpan(zip(hasil),'SAKURA_grabstill_'+hasil.length+'_foto.zip');
+  tanda();if(henti?.galat==='masuk_dulu'){ingat(null);konfirmasi()}else if(henti)$('bt').textContent=pesan(henti);else if(gagal)$('bt').textContent=gagal+' foto belum berhasil. Tekan Unduh pilihan lagi.'};
 const langkah=k=>{$('fe').hidden=k;$('fk').hidden=!k;$('merr').textContent='';$(k?'kode':'email').focus()};
 const konfirmasi=()=>{$('m').showModal();langkah(false)};
 const tombol=async(b,t,fn)=>{const s=b.textContent;b.disabled=true;b.textContent=t;$('merr').textContent='';try{await fn()}catch(e){$('merr').textContent=pesan(e)}finally{b.disabled=false;b.textContent=s}};
-$('fe').onsubmit=e=>{e.preventDefault();tombol($('kirim'),'Mengirim...',async()=>{if(!pakaiKode){const j=await(await kirim({a:'tanpa_kode',email:$('email').value})).json();ingat({email:j.email,sesi:j.sesi});$('m').close();unduh();return}await kirim({a:'kode',email:$('email').value});$('ke').textContent='Kode sudah dikirim ke '+$('email').value.trim()+'.';$('kode').value='';langkah(true)})};
-$('fk').onsubmit=e=>{e.preventDefault();tombol($('cek'),'Memeriksa...',async()=>{const j=await(await kirim({a:'masuk',email:$('email').value,kode:$('kode').value})).json();ingat({email:j.email,sesi:j.sesi});$('m').close();unduh()})};
+$('fe').onsubmit=e=>{e.preventDefault();tombol($('kirim'),'Mengirim...',async()=>{if(!pakaiKode){const j=await(await kirim({a:'tanpa_kode',email:$('email').value})).json();ingat({email:j.email,sesi:j.sesi});$('m').close();lanjut?.();return}await kirim({a:'kode',email:$('email').value});$('ke').textContent='Kode sudah dikirim ke '+$('email').value.trim()+'.';$('kode').value='';langkah(true)})};
+$('fk').onsubmit=e=>{e.preventDefault();tombol($('cek'),'Memeriksa...',async()=>{const j=await(await kirim({a:'masuk',email:$('email').value,kode:$('kode').value})).json();ingat({email:j.email,sesi:j.sesi});$('m').close();lanjut?.()})};
 $('ulang').onclick=()=>langkah(false);document.querySelector('[data-batal]').onclick=()=>$('m').close();
-$('dl').onclick=unduh;$('x').onclick=()=>$('v').close();$('prev').onclick=()=>buka(ix-1);$('next').onclick=()=>buka(ix+1);
+$('dl').onclick=unduh;$('dls').onclick=unduhPilihan;$('kos').onclick=()=>{pilihan.clear();tanda()};$('pil').onclick=()=>pilih(foto[ix],!pilihan.has(foto[ix].id));$('all').onclick=()=>{const semua=foto.every(f=>pilihan.has(f.id));for(const f of foto)semua?pilihan.delete(f.id):pilihan.set(f.id,f);tanda()};$('x').onclick=()=>$('v').close();$('prev').onclick=()=>buka(ix-1);$('next').onclick=()=>buka(ix+1);
 $('v').onkeydown=e=>{if(e.key==='ArrowLeft')buka(ix-1);if(e.key==='ArrowRight')buka(ix+1)};
-kirim({a:'daftar'}).then(r=>r.json()).then(j=>{pakaiKode=j.kode;kuat=j.w||0;$('dl').hidden=!j.unduh;if(!j.kode){$('cara').textContent='Isi email Anda untuk mengunduh.';$('kirim').textContent='Unduh'}hari=j.hari.sort((a,b)=>a.no-b.no);$('days').replaceChildren(...hari.map(h=>{const b=document.createElement('button');b.dataset.n=h.no;b.textContent='Day '+h.no;b.onclick=()=>day(h.no);return b}));if(hari.length)day(hari.at(-1).no);else $('info').textContent='Belum ada foto.'}).catch(e=>$('info').textContent=pesan(e));
+kirim({a:'daftar'}).then(r=>r.json()).then(j=>{pakaiKode=j.kode;kuat=j.w||0;bolehUnduh=j.unduh;$('dl').hidden=$('pil').hidden=!j.unduh;if(!j.kode){$('cara').textContent='Isi email Anda untuk mengunduh.';$('kirim').textContent='Unduh'}hari=j.hari.sort((a,b)=>a.no-b.no);$('days').replaceChildren(...hari.map(h=>{const b=document.createElement('button');b.dataset.n=h.no;b.textContent='Day '+h.no;b.onclick=()=>day(h.no);return b}));if(hari.length)day(hari.at(-1).no);else $('info').textContent='Belum ada foto.'}).catch(e=>$('info').textContent=pesan(e));
 }
 </script></body></html>
